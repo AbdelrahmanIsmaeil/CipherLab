@@ -1,0 +1,59 @@
+
+import 'package:flutter/material.dart';
+import 'package:cipherlab/app_colors.dart';
+import 'package:cipherlab/app_styles.dart';
+import 'category_item.dart';
+
+class CategorySection extends StatelessWidget {
+  const CategorySection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Choose a category',
+              style: AppStyles.style16ExtraBold.copyWith(
+                color: AppColors.textPrimaryClr,
+              ),
+            ),
+            Text(
+              '11 ALGORITHMS',
+              style: AppStyles.style11Bold.copyWith(
+                color: AppColors.textSecondaryClr,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 16),
+        CategoryItem(
+          iconText: 'Cl',
+          title: 'Classical encryption',
+          subtitle: '4 ciphers · Transform letters',
+        ),
+        SizedBox(height: 14),
+        CategoryItem(
+          iconText: 'Sy',
+          title: 'Symmetric encryption',
+          subtitle: 'DES · AES',
+        ),
+        SizedBox(height: 14),
+        CategoryItem(
+          iconText: 'As',
+          title: 'Asymmetric & hybrid',
+          subtitle: 'RSA · Hybrid encryption',
+        ),
+        SizedBox(height: 14),
+        CategoryItem(
+          iconText: '#',
+          title: 'Hash & authentication',
+          subtitle: 'SHA-256 · HMAC · OTP',
+        ),
+      ],
+    );
+  }
+}

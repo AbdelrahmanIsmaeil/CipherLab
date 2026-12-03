@@ -1,4 +1,7 @@
 
+import 'package:cipherlab/app_colors.dart';
+import 'package:cipherlab/app_styles.dart';
+import 'package:cipherlab/navigation/presentation/screens/main_screen.dart';
 import 'package:flutter/material.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -7,7 +10,6 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFF090B08),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 24),
@@ -47,20 +49,19 @@ class SplashScreen extends StatelessWidget {
               Spacer(),
               Text(
                 'Decode the science,\nBuild your understanding',
-                style: TextStyle(
-                  color: Color(0xFFADB3A4),
-                  fontSize: 20,
-                ),
+                style: AppStyles.style20ExtraBold.copyWith(color: AppColors.skipClr)
               ),
               SizedBox(height: 40),
               SizedBox(
                 width: double.infinity,
                 height: 72,
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => MainScreen()));
+                  },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:  Color(0xFFD0FF36),
-                    foregroundColor: Colors.black,
+                    backgroundColor:  AppColors.primaryClr,
+                    foregroundColor: AppColors.blackClr,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
