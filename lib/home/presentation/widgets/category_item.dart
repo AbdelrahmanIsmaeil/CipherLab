@@ -7,69 +7,73 @@ class CategoryItem extends StatelessWidget {
   final String iconText;
   final String title;
   final String subtitle;
+  final void Function()? onTap;
 
   const CategoryItem({
     super.key,
     required this.iconText,
     required this.title,
-    required this.subtitle,
+    required this.subtitle, this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceClr,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(
-          color: AppColors.borderClr,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceClr,
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(
+            color: AppColors.borderClr,
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            height: 44,
-            width: 44,
-            decoration: BoxDecoration(
-              color: AppColors.primaryLightClr,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              iconText,
-              style: AppStyles.style14Bold.copyWith(
-                color: AppColors.primaryClr,
+        child: Row(
+          children: [
+            Container(
+              height: 44,
+              width: 44,
+              decoration: BoxDecoration(
+                color: AppColors.primaryLightClr,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                iconText,
+                style: AppStyles.style14Bold.copyWith(
+                  color: AppColors.primaryClr,
+                ),
               ),
             ),
-          ),
-          SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppStyles.style14SemiBold.copyWith(
-                    color: AppColors.textPrimaryClr,
+            SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppStyles.style14SemiBold.copyWith(
+                      color: AppColors.textPrimaryClr,
+                    ),
                   ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: AppStyles.style12Regular.copyWith(
-                    color: AppColors.textSecondaryClr,
+                  SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: AppStyles.style12Regular.copyWith(
+                      color: AppColors.textSecondaryClr,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Icon(
-            Icons.chevron_right,
-            color: AppColors.textSecondaryClr,
-            size: 26,
-          ),
-        ],
+            Icon(
+              Icons.chevron_right,
+              color: AppColors.textSecondaryClr,
+              size: 26,
+            ),
+          ],
+        ),
       ),
     );
   }
