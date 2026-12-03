@@ -1,4 +1,5 @@
 
+import 'package:cipherlab/classical/presentation/screens/classical_encryption_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:cipherlab/app_colors.dart';
 import 'package:cipherlab/app_styles.dart';
@@ -31,6 +32,9 @@ class CategorySection extends StatelessWidget {
         ),
         SizedBox(height: 16),
         CategoryItem(
+          onTap: () {
+            Navigator.push(context, MaterialPageRoute(builder: (context) => ClassicalEncryptionScreen()));
+          },
           iconText: 'Cl',
           title: 'Classical encryption',
           subtitle: '4 ciphers · Transform letters',
