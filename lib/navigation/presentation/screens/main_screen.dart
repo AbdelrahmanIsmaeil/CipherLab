@@ -41,15 +41,15 @@ class MainScreenState extends State<MainScreen> {
             child: SafeArea(
               child: Container(
                 margin: EdgeInsets.symmetric(
-                  horizontal: 19,
-                  vertical: 15,
+                  horizontal: 30,
+                  vertical: 5,
                 ),
                 padding: EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 8,
+                  horizontal: 25,
+                  vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceClr,
+                  color: Colors.white10,
                   borderRadius: BorderRadius.circular(50),
                   border: Border.all(
                     color: AppColors.borderClr,
@@ -65,7 +65,7 @@ class MainScreenState extends State<MainScreen> {
                   },
                   gap: 10,
                   tabBackgroundColor: AppColors.primaryClr,
-                  padding: EdgeInsets.all(15),
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   tabs: [
                     GButton(
                       icon: Icons.grid_view,
