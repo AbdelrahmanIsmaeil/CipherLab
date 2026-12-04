@@ -38,7 +38,7 @@ class HomeScreenState extends State<HomeScreen> {
                       FeaturedLabCard(),
                       SizedBox(height: 18),
                       CategorySection(),
-                      SizedBox(height: 60),
+                      SizedBox(height: 80),
                     ],
                   ),
                 ),

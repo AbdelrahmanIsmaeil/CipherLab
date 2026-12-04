@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 class AppStyles {
   AppStyles._();
+  static const TextStyle style10Regular = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w400,
+  );
   static const TextStyle style13Regular = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,

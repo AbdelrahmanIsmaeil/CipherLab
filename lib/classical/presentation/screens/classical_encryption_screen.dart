@@ -1,4 +1,4 @@
-
+import 'package:cipherlab/classical/presentation/screens/play_fair_screen.dart';
 import 'package:cipherlab/classical/presentation/widgets/cipher_option_item.dart';
 import 'package:cipherlab/classical/presentation/widgets/classical_header.dart';
 import 'package:cipherlab/classical/presentation/widgets/how_it_works_card.dart';
@@ -37,6 +37,9 @@ class ClassicalEncryptionScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16),
                 CipherOptionItem(
+                  onTap: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => PlayFairScreen()));
+                  },
                   iconText: 'Pf',
                   title: 'Playfair cipher',
                   subtitle: 'Letter pairs meet a 5 × 5 grid',

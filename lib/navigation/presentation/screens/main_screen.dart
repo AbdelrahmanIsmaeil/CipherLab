@@ -8,7 +8,7 @@ import 'package:cipherlab/app_styles.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 
 class MainScreen extends StatefulWidget {
-  MainScreen({super.key});
+  const MainScreen({super.key});
 
   @override
   MainScreenState createState() {
@@ -46,7 +46,7 @@ class MainScreenState extends State<MainScreen> {
                 ),
                 padding: EdgeInsets.symmetric(
                   horizontal: 25,
-                  vertical: 5,
+                  vertical: 8,
                 ),
                 decoration: BoxDecoration(
                   color: Colors.white10,
