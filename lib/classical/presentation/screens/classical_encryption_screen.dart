@@ -5,7 +5,7 @@ import 'package:cipherlab/classical/presentation/widgets/how_it_works_card.dart'
 import 'package:cipherlab/classical/presentation/widgets/letter_shift_card.dart';
 import 'package:cipherlab/classical/presentation/widgets/start_caesar_button.dart';
 import 'package:flutter/material.dart';
-
+import 'package:cipherlab/classical/presentation/screens/ceaser_cipher_screen.dart';
 
 class ClassicalEncryptionScreen extends StatelessWidget {
   const ClassicalEncryptionScreen({super.key});
@@ -25,6 +25,14 @@ class ClassicalEncryptionScreen extends StatelessWidget {
                 LetterShiftCard(),
                 SizedBox(height: 18),
                 CipherOptionItem(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CaesarCipherScreen(),
+                      ),
+                    );
+                  },
                   iconText: 'Ca',
                   title: 'Caesar cipher',
                   subtitle: 'Shift letters by a fixed number',
@@ -38,7 +46,10 @@ class ClassicalEncryptionScreen extends StatelessWidget {
                 SizedBox(height: 16),
                 CipherOptionItem(
                   onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => PlayFairScreen()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => PlayFairScreen()),
+                    );
                   },
                   iconText: 'Pf',
                   title: 'Playfair cipher',

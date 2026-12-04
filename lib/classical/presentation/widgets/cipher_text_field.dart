@@ -2,12 +2,15 @@ import 'package:cipherlab/app_colors.dart';
 import 'package:cipherlab/app_styles.dart';
 import 'package:flutter/material.dart';
 
-
 class CipherTextField extends StatelessWidget {
   final TextEditingController controller;
   final void Function(String)? onChanged;
 
-  const CipherTextField({super.key, required this.controller, required this.onChanged});
+  const CipherTextField({
+    super.key,
+    required this.controller,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +26,9 @@ class CipherTextField extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
-        style: AppStyles.style14Regular.copyWith(color: AppColors.textSecondaryClr),
+        style: AppStyles.style14Regular.copyWith(
+          color: AppColors.textSecondaryClr,
+        ),
         cursorColor: AppColors.primaryClr,
         decoration: InputDecoration(border: InputBorder.none),
       ),
