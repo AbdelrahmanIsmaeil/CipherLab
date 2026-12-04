@@ -10,6 +10,7 @@ import 'package:cipherlab/classical/presentation/widgets/cipher_output_header.da
 import 'package:cipherlab/classical/presentation/widgets/cipher_result_box.dart';
 import 'package:cipherlab/classical/presentation/widgets/cipher_text_field.dart';
 import 'package:cipherlab/classical/presentation/widgets/how_it_works_card.dart';
+import 'package:cipherlab/classical/presentation/widgets/learning_only_card.dart';
 import 'package:flutter/services.dart';
 
 class CaesarCipherScreen extends StatefulWidget {
@@ -133,7 +134,9 @@ class CaesarCipherScreenState extends State<CaesarCipherScreen> {
                     SizedBox(height: 14),
                     HowItWorksCard(),
                     SizedBox(height: 12),
-                    HowItWorksCard(),
+                    LearningOnlyCard(
+                      learningText: 'Caesar cipher is a basic educational method and is not secure for protecting sensitive data.',
+                    ),
                   ],
                 ),
               ),
