@@ -19,8 +19,12 @@ class PlayFairScreen extends StatefulWidget {
 }
 
 class _PlayFairScreenState extends State<PlayFairScreen> {
-  TextEditingController textController = TextEditingController(text: 'INSTRUMENTS');
-  TextEditingController keywordController = TextEditingController(text: 'MONARCH');
+  TextEditingController textController = TextEditingController(
+    text: 'INSTRUMENTS',
+  );
+  TextEditingController keywordController = TextEditingController(
+    text: 'MONARCH',
+  );
 
   List<String> cells = [];
   String resultTitle = '';
@@ -52,14 +56,20 @@ class _PlayFairScreenState extends State<PlayFairScreen> {
   void onEncrypt() {
     setState(() {
       resultTitle = 'Encrypted successfully';
-      resultText = PlayFairCipher.encrypt(textController.text, keywordController.text);
+      resultText = PlayFairCipher.encrypt(
+        textController.text,
+        keywordController.text,
+      );
     });
   }
 
   void onDecrypt() {
     setState(() {
       resultTitle = 'Decrypted successfully';
-      resultText = PlayFairCipher.decrypt(textController.text, keywordController.text);
+      resultText = PlayFairCipher.decrypt(
+        textController.text,
+        keywordController.text,
+      );
     });
   }
 
@@ -99,10 +109,16 @@ class _PlayFairScreenState extends State<PlayFairScreen> {
                     ),
                     SizedBox(height: 20),
                     CipherFieldLabel(text: 'Plaintext / ciphertext'),
-                    CipherTextField(controller: textController, onChanged: onTextChanged),
+                    CipherTextField(
+                      controller: textController,
+                      onChanged: onTextChanged,
+                    ),
                     SizedBox(height: 16),
                     CipherFieldLabel(text: 'Keyword'),
-                    CipherTextField(controller: keywordController, onChanged: onKeywordChanged),
+                    CipherTextField(
+                      controller: keywordController,
+                      onChanged: onKeywordChanged,
+                    ),
                     SizedBox(height: 16),
                     KeywordMatrixCard(cells: cells),
                     SizedBox(height: 16),
