@@ -1,4 +1,5 @@
-import 'package:cipherlab/splash_screen.dart';
+import 'package:cipherlab/core/themes/app_colors.dart';
+import 'package:cipherlab/features/splash/presentation/screens/splash_screen.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -14,9 +15,9 @@ class CipherLap extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        scaffoldBackgroundColor: Colors.black,
+        scaffoldBackgroundColor: AppColors.scaffoldClr,
         appBarTheme: AppBarTheme(
-          backgroundColor: Colors.black,
+          backgroundColor: AppColors.scaffoldClr,
         )
       ),
       home: SplashScreen(),
