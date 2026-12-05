@@ -1,3 +1,4 @@
+import 'package:cipherlab/features/classical/presentation/screens/monoalphabetic_cipher_screen.dart';
 import 'package:cipherlab/features/classical/presentation/screens/play_fair_screen.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_option_item.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/classical_header.dart';
@@ -6,6 +7,7 @@ import 'package:cipherlab/features/classical/presentation/widgets/letter_shift_c
 import 'package:cipherlab/features/classical/presentation/widgets/start_caesar_button.dart';
 import 'package:flutter/material.dart';
 import 'package:cipherlab/features/classical/presentation/screens/ceaser_cipher_screen.dart';
+
 
 class ClassicalEncryptionScreen extends StatelessWidget {
   const ClassicalEncryptionScreen({super.key});
@@ -39,6 +41,14 @@ class ClassicalEncryptionScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16),
                 CipherOptionItem(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MonoalphabeticCipherScreen(),
+                      ),
+                    );
+                  },
                   iconText: 'Mo',
                   title: 'Monoalphabetic',
                   subtitle: 'One alphabet, completely remapped',
