@@ -5,6 +5,8 @@ import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_headline.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_option_item.dart';
+import 'package:cipherlab/features/hash/presentation/screens/hmac_screen.dart';
+import 'package:cipherlab/features/hash/presentation/screens/sha_256_screen.dart';
 import 'package:flutter/material.dart';
 
 class HashAuthenticationScreen extends StatelessWidget {
@@ -42,14 +44,18 @@ class HashAuthenticationScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 16),
                     CipherOptionItem(
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => Sha256Screen()));
+                      },
                       iconText: '#',
                       title: 'SHA-256',
                       subtitle: 'Create a 256-bit digital fingerprint',
                     ),
                     SizedBox(height: 16),
                     CipherOptionItem(
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => HmacScreen()));
+                      },
                       iconText: 'Hm',
                       title: 'HMAC',
                       subtitle: 'Verify integrity with a shared secret',
