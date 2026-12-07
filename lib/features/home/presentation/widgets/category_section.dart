@@ -1,3 +1,4 @@
+import 'package:cipherlab/features/asymmetric/presentation/screens/asymmetric_encryption_screen.dart';
 import 'package:cipherlab/features/classical/presentation/screens/classical_encryption_screen.dart';
 import 'package:cipherlab/features/symmetric/presentation/screens/symmetric_encryption_screen.dart';
 import 'package:flutter/material.dart';
@@ -61,6 +62,14 @@ class CategorySection extends StatelessWidget {
         ),
         SizedBox(height: 14),
         CategoryItem(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => AsymmetricEncryptionScreen(),
+              ),
+            );
+          },
           iconText: 'As',
           title: 'Asymmetric & hybrid',
           subtitle: 'RSA · Hybrid encryption',
