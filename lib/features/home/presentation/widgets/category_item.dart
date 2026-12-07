@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
@@ -13,7 +12,8 @@ class CategoryItem extends StatelessWidget {
     super.key,
     required this.iconText,
     required this.title,
-    required this.subtitle, this.onTap,
+    required this.subtitle,
+    this.onTap,
   });
 
   @override
@@ -25,9 +25,7 @@ class CategoryItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surfaceClr,
           borderRadius: BorderRadius.circular(17),
-          border: Border.all(
-            color: AppColors.borderClr,
-          ),
+          border: Border.all(color: AppColors.borderClr),
         ),
         child: Row(
           children: [

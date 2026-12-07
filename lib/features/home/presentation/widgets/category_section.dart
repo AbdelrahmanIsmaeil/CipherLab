@@ -1,8 +1,9 @@
-
 import 'package:cipherlab/features/classical/presentation/screens/classical_encryption_screen.dart';
+import 'package:cipherlab/features/classical/presentation/screens/des_cipher_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
+
 import 'category_item.dart';
 
 class CategorySection extends StatelessWidget {
@@ -33,7 +34,12 @@ class CategorySection extends StatelessWidget {
         SizedBox(height: 16),
         CategoryItem(
           onTap: () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) => ClassicalEncryptionScreen()));
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ClassicalEncryptionScreen(),
+              ),
+            );
           },
           iconText: 'Cl',
           title: 'Classical encryption',
@@ -41,6 +47,12 @@ class CategorySection extends StatelessWidget {
         ),
         SizedBox(height: 14),
         CategoryItem(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => DesCipherScreen()),
+            );
+          },
           iconText: 'Sy',
           title: 'Symmetric encryption',
           subtitle: 'DES · AES',
