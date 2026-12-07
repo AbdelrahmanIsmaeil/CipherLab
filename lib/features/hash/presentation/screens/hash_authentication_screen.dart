@@ -6,6 +6,7 @@ import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcr
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_headline.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_option_item.dart';
 import 'package:cipherlab/features/hash/presentation/screens/hmac_screen.dart';
+import 'package:cipherlab/features/hash/presentation/screens/otp_screen.dart';
 import 'package:cipherlab/features/hash/presentation/screens/sha_256_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -62,7 +63,9 @@ class HashAuthenticationScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 16),
                     CipherOptionItem(
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => OtpScreen()));
+                      },
                       iconText: 'Ot',
                       title: 'One-time password',
                       subtitle: 'Explore a time-based code',

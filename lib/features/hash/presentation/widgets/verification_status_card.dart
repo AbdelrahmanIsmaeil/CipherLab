@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 class VerificationStatusCard extends StatelessWidget {
   final String title;
   final String message;
+  final bool isSuccess;
 
   const VerificationStatusCard({
     super.key,
     required this.title,
     required this.message,
+    this.isSuccess = false,
   });
 
   @override
