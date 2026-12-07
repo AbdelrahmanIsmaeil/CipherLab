@@ -1,3 +1,4 @@
+import 'package:cipherlab/features/asymmetric/presentation/screens/hybrid_encryption_screen.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/info_card.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/key_pair_card.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/primary_arrow_button.dart';
@@ -49,7 +50,9 @@ class AsymmetricEncryptionScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 16),
                     CipherOptionItem(
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => HybridEncryptionScreen()));
+                      },
                       iconText: 'Hy',
                       title: 'Hybrid encryption',
                       subtitle: 'AES protects data · RSA protects keys',
