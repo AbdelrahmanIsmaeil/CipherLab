@@ -5,9 +5,9 @@ import 'package:cipherlab/features/classical/presentation/widgets/classical_head
 import 'package:cipherlab/features/classical/presentation/widgets/how_it_works_card.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/letter_shift_card.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/start_caesar_button.dart';
+import 'package:cipherlab/features/classical/presentation/screens/transposition_cipher_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:cipherlab/features/classical/presentation/screens/ceaser_cipher_screen.dart';
-
 
 class ClassicalEncryptionScreen extends StatelessWidget {
   const ClassicalEncryptionScreen({super.key});
@@ -67,10 +67,20 @@ class ClassicalEncryptionScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16),
                 CipherOptionItem(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => TranspositionCipherScreen(),
+                      ),
+                    );
+                  },
+
                   iconText: 'Tr',
                   title: 'Transposition',
                   subtitle: 'Same letters. A different order.',
                 ),
+
                 SizedBox(height: 18),
                 HowItWorksCard(),
                 SizedBox(height: 18),
