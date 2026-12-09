@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 class CipherTextField extends StatelessWidget {
   final TextEditingController controller;
   final void Function(String)? onChanged;
+  final Color? borderColor;
 
   const CipherTextField({
     super.key,
     required this.controller,
     required this.onChanged,
+    this.borderColor,
   });
 
   @override
