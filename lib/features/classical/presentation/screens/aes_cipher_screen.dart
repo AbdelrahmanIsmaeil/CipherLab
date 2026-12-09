@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class AesCipherScreen extends StatefulWidget {
-  AesCipherScreen({super.key});
+  const AesCipherScreen({super.key});
 
   @override
   State<AesCipherScreen> createState() => AesCipherScreenState();
