@@ -1,7 +1,7 @@
-import 'package:cipherlab/features/asymmetric/presentation/screens/asymmetric_encryption_screen.dart';
 import 'package:cipherlab/features/classical/presentation/screens/classical_encryption_screen.dart';
 import 'package:cipherlab/features/hash/presentation/screens/hash_authentication_screen.dart';
 import 'package:cipherlab/features/symmetric/presentation/screens/symmetric_encryption_screen.dart';
+import 'package:cipherlab/features/home/presentation/widgets/category_item.dart';
 import 'package:flutter/material.dart';
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
@@ -52,28 +52,24 @@ class CategorySection extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => SymmetricEncryptionScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => DesCipherScreen()),
             );
           },
-          iconText: 'Sy',
-          title: 'Symmetric encryption',
-          subtitle: 'DES · AES',
+          iconText: 'DE',
+          title: 'DES',
+          subtitle: 'Symmetric · 64-bit block',
         ),
         SizedBox(height: 14),
         CategoryItem(
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => AsymmetricEncryptionScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => AesCipherScreen()),
             );
           },
-          iconText: 'As',
-          title: 'Asymmetric & hybrid',
-          subtitle: 'RSA · Hybrid encryption',
+          iconText: 'AE',
+          title: 'AES',
+          subtitle: 'Symmetric · 128 / 192 / 256-bit key',
         ),
         SizedBox(height: 14),
         CategoryItem(
