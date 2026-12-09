@@ -1,12 +1,12 @@
+import 'package:cipherlab/features/symmetric/presentation/des_cipher_screen.dart';
+import 'package:cipherlab/features/symmetric/presentation/screens/aes_cipher_screen.dart';
 import 'package:cipherlab/features/classical/presentation/screens/classical_encryption_screen.dart';
-import 'package:cipherlab/features/classical/presentation/screens/des_cipher_screen.dart';
-import 'package:cipherlab/features/classical/presentation/screens/aes_cipher_screen.dart';
+import 'package:cipherlab/features/hash/presentation/screens/hash_authentication_screen.dart';
+import 'package:cipherlab/features/home/presentation/widgets/category_item.dart';
 import 'package:cipherlab/features/classical/presentation/screens/rsa_cipher_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
-
-import 'category_item.dart';
 
 class CategorySection extends StatelessWidget {
   const CategorySection({super.key});

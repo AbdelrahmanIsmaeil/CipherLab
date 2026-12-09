@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 class CipherOutputHeader extends StatelessWidget {
   final void Function()? onCopy;
-
-  const CipherOutputHeader({super.key, required this.onCopy});
+  final String label;
+  const CipherOutputHeader({super.key, required this.onCopy, this.label = 'OUTPUT / TEXT',});
 
   @override
   Widget build(BuildContext context) {

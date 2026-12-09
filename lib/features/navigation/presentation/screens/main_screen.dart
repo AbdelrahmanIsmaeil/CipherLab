@@ -21,8 +21,20 @@ class MainScreenState extends State<MainScreen> {
 
   late final List<Widget> screens = [
     HomeScreen(),
-    LearnScreen(),
-    HistoryScreen(),
+    LearnScreen(
+      onBackToLab: () {
+        setState(() {
+          selectedIndex = 0;
+        });
+      },
+    ),
+    HistoryScreen(
+      onBackToLab: () {
+        setState(() {
+          selectedIndex = 0;
+        });
+      },
+    ),
   ];
 
   @override

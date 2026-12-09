@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 class PrimaryArrowButton extends StatelessWidget {
   final String label;
   final void Function()? onTap;
+  final IconData icon;
 
-  const PrimaryArrowButton({super.key, required this.label, this.onTap});
+  const PrimaryArrowButton({super.key, required this.label, this.onTap, this.icon = Icons.arrow_forward,});
 
   @override
   Widget build(BuildContext context) {
