@@ -1,3 +1,4 @@
+import 'package:cipherlab/features/symmetric/presentation/screens/aes_cipher_screen.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_headline.dart';
@@ -6,8 +7,7 @@ import 'package:cipherlab/features/classical/presentation/widgets/cipher_primary
 import 'package:flutter/material.dart';
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
-import 'package:cipherlab/features/symmetric/presentation/des_cipher_screen.dart';
-
+import 'package:cipherlab/features/symmetric/presentation/screens/des_cipher_screen.dart';
 class SymmetricEncryptionScreen extends StatefulWidget {
   const SymmetricEncryptionScreen({super.key});
 
@@ -103,6 +103,14 @@ class _SymmetricEncryptionScreenState extends State<SymmetricEncryptionScreen> {
                     ),
                     SizedBox(height: 12),
                     CipherOptionItem(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AesCipherScreen(),
+                          ),
+                        );
+                      },
                       iconText: 'Ae',
                       title: 'AES',
                       subtitle: '128-bit blocks · Modern standard',
