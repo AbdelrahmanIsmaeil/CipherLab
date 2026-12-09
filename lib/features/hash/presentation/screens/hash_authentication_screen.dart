@@ -77,7 +77,16 @@ class HashAuthenticationScreen extends StatelessWidget {
                           'Hashing is not encryption. HMAC authenticates a message, while an OTP helps authenticate a user.',
                     ),
                     SizedBox(height: 18),
-                    PrimaryArrowButton(label: 'Explore SHA-256', onTap: () {}),
+                    PrimaryArrowButton(label: 'Explore SHA-256', 
+                    onTap: () {
+                      Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => Sha256Screen(),
+                      ),
+                    );
+                    }
+                    ),
                   ],
                 ),
               ),

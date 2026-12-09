@@ -2,6 +2,7 @@ import 'package:cipherlab/features/asymmetric/presentation/screens/hybrid_encryp
 import 'package:cipherlab/features/asymmetric/presentation/widgets/info_card.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/key_pair_card.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/primary_arrow_button.dart';
+import 'package:cipherlab/features/classical/presentation/screens/rsa_cipher_screen.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_headline.dart';
@@ -43,7 +44,9 @@ class AsymmetricEncryptionScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 16),
                     CipherOptionItem(
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => RsaCipherScreen()));
+                      },
                       iconText: 'Rs',
                       title: 'RSA',
                       subtitle: 'Public-key encryption · Toy demo',
@@ -64,7 +67,11 @@ class AsymmetricEncryptionScreen extends StatelessWidget {
                           'Hybrid encryption combines fast symmetric encryption with public-key key exchange.',
                     ),
                     SizedBox(height: 18),
-                    PrimaryArrowButton(label: 'Explore hybrid', onTap: () {}),
+                    PrimaryArrowButton(label: 'Explore hybrid', 
+                    onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => HybridEncryptionScreen()));
+                      },
+                    ),
                   ],
                 ),
               ),

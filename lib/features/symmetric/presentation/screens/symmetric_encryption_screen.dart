@@ -148,7 +148,14 @@ class _SymmetricEncryptionScreenState extends State<SymmetricEncryptionScreen> {
                     SizedBox(height: 14),
                     CipherPrimaryButton(
                       label: 'Explore AES',
-                      onTap: null,
+                      onTap: (){
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AesCipherScreen(),
+                          ),
+                        );
+                      },
                     ),
                     SizedBox(height: 20),
                   ],
