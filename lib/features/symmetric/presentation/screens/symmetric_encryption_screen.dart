@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
 import 'package:cipherlab/features/symmetric/presentation/screens/des_cipher_screen.dart';
-
 class SymmetricEncryptionScreen extends StatefulWidget {
   const SymmetricEncryptionScreen({super.key});
 
