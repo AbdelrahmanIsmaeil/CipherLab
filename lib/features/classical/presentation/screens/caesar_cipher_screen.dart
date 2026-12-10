@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cipherlab/core/themes/app_colors.dart';
-import 'package:cipherlab/core/themes/app_styles.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_action_row.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
@@ -14,7 +12,7 @@ import 'package:cipherlab/features/classical/presentation/widgets/learning_only_
 import 'package:flutter/services.dart';
 
 class CaesarCipherScreen extends StatefulWidget {
-  CaesarCipherScreen({super.key});
+  const CaesarCipherScreen({super.key});
 
   @override
   State<CaesarCipherScreen> createState() => CaesarCipherScreenState();
@@ -78,7 +76,6 @@ class CaesarCipherScreenState extends State<CaesarCipherScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundClr,
       body: SafeArea(
         child: Column(
           children: [
@@ -90,24 +87,17 @@ class CaesarCipherScreenState extends State<CaesarCipherScreen> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: EdgeInsets.all(24),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CipherBreadcrumb(text: 'CLASSICAL / SHIFT CIPHER'),
                     SizedBox(height: 10),
                     CipherHeadline(
-                      title: 'A little shift',
-                      subtitle: 'A new secret',
+                      title: 'A little shift\nA new secret',
+                      subtitle: 'Move every letter through the alphabet',
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Move every letter through the alphabet',
-                      style: AppStyles.style14Regular.copyWith(
-                        color: AppColors.textSecondaryClr,
-                      ),
-                    ),
-                    SizedBox(height: 18),
+                    SizedBox(height: 20),
                     CipherFieldLabel(text: 'Plaintext / ciphertext'),
                     SizedBox(height: 8),
                     CipherTextField(
@@ -129,7 +119,6 @@ class CaesarCipherScreenState extends State<CaesarCipherScreen> {
                     SizedBox(height: 20),
                     CipherOutputHeader(onCopy: handleCopyResult),
                     SizedBox(height: 8),
-
                     CipherResultBox(title: statusMessage, result: resultText),
                     SizedBox(height: 14),
                     HowItWorksCard(),

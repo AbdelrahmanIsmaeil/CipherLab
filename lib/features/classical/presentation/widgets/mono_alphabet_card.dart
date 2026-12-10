@@ -30,7 +30,7 @@ class MonoAlphabetCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'PLAIN -> CIPHER ALPHABET',
+            'PLAIN → CIPHER ALPHABET',
             style: AppStyles.style12Medium.copyWith(
               color: AppColors.onPrimaryClr,
               letterSpacing: 1.1,
@@ -41,14 +41,14 @@ class MonoAlphabetCard extends StatelessWidget {
             plainTopRow,
             style: AppStyles.style16SemiBold.copyWith(
               color: AppColors.onPrimaryClr,
-              letterSpacing: 1.4,
+              letterSpacing: 1.5,
             ),
           ),
           Text(
             plainBottomRow,
             style: AppStyles.style16SemiBold.copyWith(
-              color: AppColors.primaryClr,
-              letterSpacing: 1.4,
+              color: AppColors.onPrimaryClr,
+              letterSpacing: 1.5,
             ),
           ),
           SizedBox(height: 14),
@@ -56,14 +56,14 @@ class MonoAlphabetCard extends StatelessWidget {
             cipherTopRow,
             style: AppStyles.style16SemiBold.copyWith(
               color: AppColors.onPrimaryClr,
-              letterSpacing: 1.4,
+              letterSpacing: 1.5,
             ),
           ),
           Text(
             cipherBottomRow,
             style: AppStyles.style16SemiBold.copyWith(
               color: AppColors.onPrimaryClr,
-              letterSpacing: 1.4,
+              letterSpacing: 1.5,
             ),
           ),
         ],

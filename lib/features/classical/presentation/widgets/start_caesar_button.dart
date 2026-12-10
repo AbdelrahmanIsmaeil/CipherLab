@@ -1,5 +1,5 @@
 
-import 'package:cipherlab/features/classical/presentation/screens/ceaser_cipher_screen.dart';
+import 'package:cipherlab/features/classical/presentation/screens/caesar_cipher_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';

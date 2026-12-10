@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class TranspositionCipherScreen extends StatefulWidget {
-  TranspositionCipherScreen({super.key});
+  const TranspositionCipherScreen({super.key});
 
   @override
   State<TranspositionCipherScreen> createState() =>
