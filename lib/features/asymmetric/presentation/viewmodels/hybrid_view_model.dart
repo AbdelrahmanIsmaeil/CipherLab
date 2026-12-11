@@ -1,12 +1,22 @@
+import 'dart:convert';
+
 import 'package:cipherlab/features/asymmetric/data/models/hybrid_step.dart';
 import 'package:cipherlab/features/asymmetric/data/services/hybrid_service.dart';
+import 'package:cipherlab/features/asymmetric/data/services/rsa_service.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/copy_helper.dart';
 import 'package:flutter/material.dart';
 
 class HybridViewModel extends ChangeNotifier {
   TextEditingController messageController = TextEditingController(
-    text: 'Meet me at the library.',
+    text: 'Meet me at the library',
   );
+  final HybridService hybridService = HybridService();
+  final RsaService rsaService = RsaService();
+
+  dynamic rsaKeyPair;
+  Map<String, dynamic>? encryptedEnvelope;
+
+  bool isLoading = false;
 
   List<HybridStep> steps = [
     HybridStep(
@@ -35,18 +45,105 @@ class HybridViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void onMessageChanged(String value) {}
-
-  void encrypt() {
-    resultTitle = 'Encrypted envelope · ready to share';
-    resultText = HybridService.encrypt(messageController.text);
+  void onMessageChanged(String value) {
+    encryptedEnvelope = null;
     notifyListeners();
   }
 
-  void decrypt() {
-    resultTitle = 'Decrypted successfully';
-    resultText = HybridService.decrypt(messageController.text);
-    notifyListeners();
+ Future<void> encrypt() async {
+    if (messageController.text.trim().isEmpty) {
+      resultTitle = 'Error';
+      resultText = 'Please enter a message.';
+      notifyListeners();
+      return;
+    }
+
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      // Generate RSA key pair
+      rsaKeyPair = rsaService.generateKeys();
+
+      // Perform hybrid encryption
+      encryptedEnvelope = await hybridService.encrypt(
+        messageController.text,
+        rsaKeyPair,
+      );
+
+      resultTitle = 'Encrypted envelope · ready to share';
+      resultText = jsonEncode(encryptedEnvelope);
+
+      activeStep = 2;
+    } catch (e) {
+      resultTitle = 'Encryption failed';
+      resultText = e.toString();
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> decrypt() async {
+    if (encryptedEnvelope == null || rsaKeyPair == null) {
+      resultTitle = 'No encrypted message';
+      resultText = 'Encrypt a message first.';
+      notifyListeners();
+      return;
+    }
+
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      final decryptedMessage = await hybridService.decrypt(
+        encryptedEnvelope!,
+        rsaKeyPair,
+      );
+
+      resultTitle = 'Decrypted successfully';
+      resultText = decryptedMessage;
+
+      activeStep = 0;
+    } catch (e) {
+      resultTitle = 'Decryption failed';
+      resultText = e.toString();
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> testWrongPrivateKey() async {
+    if (encryptedEnvelope == null) {
+      resultTitle = 'No encrypted message';
+      resultText = 'Encrypt a message first.';
+      notifyListeners();
+      return;
+    }
+
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      // Generate a different RSA key pair
+      final wrongKeyPair = rsaService.generateKeys();
+
+      // Try decrypting with the wrong private key
+      await hybridService.decrypt(
+        encryptedEnvelope!,
+        wrongKeyPair,
+      );
+
+      resultTitle = 'Unexpected result';
+      resultText = 'Decryption succeeded with a wrong key.';
+    } catch (e) {
+      resultTitle = 'Wrong private key test';
+      resultText = 'Test passed: decryption failed with the wrong private key.';
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
   }
 
   void copy() {

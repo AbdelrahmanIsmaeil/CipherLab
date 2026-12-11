@@ -1,4 +1,5 @@
 import 'package:cipherlab/features/asymmetric/presentation/viewmodels/hybrid_view_model.dart';
+import 'package:cipherlab/features/asymmetric/presentation/widgets/hybrid_output_box.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/hybrid_step_card.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/note_card.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_action_row.dart';
@@ -101,10 +102,16 @@ class HybridEncryptionScreenState extends State<HybridEncryptionScreen> {
                           onCopy: viewModel.copy,
                         ),
                         SizedBox(height: 10),
-                        CipherResultBox(
-                          title: viewModel.resultTitle,
-                          result: viewModel.resultText,
-                        ),
+                        if (viewModel.encryptedEnvelope != null &&
+                            viewModel.resultTitle.contains('Encrypted'))
+                          HybridOutputBox(
+                            envelope: viewModel.encryptedEnvelope!,
+                          )
+                        else
+                          CipherResultBox(
+                            title: viewModel.resultTitle,
+                            result: viewModel.resultText,
+                          ),
                         SizedBox(height: 14),
                         NoteCard(
                           text:
