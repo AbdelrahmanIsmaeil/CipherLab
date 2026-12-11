@@ -1,5 +1,6 @@
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
+import 'package:cipherlab/features/asymmetric/data/services/rsa_service.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_action_row.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
@@ -12,19 +13,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class RsaCipherScreen extends StatefulWidget {
-  RsaCipherScreen({super.key});
+  const RsaCipherScreen({super.key});
 
   @override
   State<RsaCipherScreen> createState() => RsaCipherScreenState();
 }
 
 class RsaCipherScreenState extends State<RsaCipherScreen> {
+  final RsaService rsaService = RsaService();
   TextEditingController messageController = TextEditingController(text: '65');
 
   bool isToyDemo = true;
   int publicExponent = 17;
   int privateExponent = 2753;
   int modulus = 3233;
+  dynamic rsaKeyPair;
+
+  String? encryptedMessage;
+  bool isGenerating = false;
   String resultTitle = 'Encrypted with public key';
   String resultText = '2790';
   String decryptedText = '65';
@@ -49,43 +55,145 @@ class RsaCipherScreenState extends State<RsaCipherScreen> {
     return result;
   }
 
-  void onGenerateKeyPair() {
-    setState(() {
-      if (isToyDemo) {
-        publicExponent = 17;
-        privateExponent = 2753;
-        modulus = 3233;
-      } else {
-        publicExponent = 65537;
-        privateExponent = 413;
-        modulus = 3233;
+  Future<void> onGenerateKeyPair() async {
+    if (isToyDemo) {
+      setState(() {
+        resultTitle = 'Toy RSA Demo';
+        resultText = 'Ready for encryption';
+        decryptedText = '';
+        encryptedMessage = null;
+      });
+      return;
+    }
+
+    setState(() => isGenerating = true);
+
+    try {
+      final keyPair = rsaService.generateKeys();
+
+      if (!mounted) return;
+
+      setState(() {
+        rsaKeyPair = keyPair;
+        resultTitle = 'RSA-2048 Key Pair Generated';
+        resultText = 'Ready for encryption';
+        decryptedText = '';
+        encryptedMessage = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        resultTitle = 'Key generation failed';
+        resultText = e.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() => isGenerating = false);
       }
-    });
+    }
   }
 
+  
   void onEncrypt() {
-    int? messageValue = int.tryParse(messageController.text.trim());
-    if (messageValue == null || messageValue < 0 || messageValue >= modulus) {
-      return;
+    final message = messageController.text.trim();
+
+    if (message.isEmpty) return;
+
+    try {
+      if (isToyDemo) {
+        final value = int.tryParse(message);
+
+        if (value == null || value < 0 || value >= modulus) {
+          setState(() {
+            resultTitle = 'Invalid message';
+            resultText = 'Enter an integer between 0 and ${modulus - 1}';
+          });
+          return;
+        }
+
+        final encrypted = rsaService.toyEncrypt(
+          value,
+          publicExponent,
+          modulus,
+        );
+
+        setState(() {
+          encryptedMessage = encrypted.toString();
+          resultTitle = 'Encrypted with public key';
+          resultText = encryptedMessage!;
+          decryptedText = '';
+        });
+      } else {
+        if (rsaKeyPair == null) {
+          setState(() {
+            resultTitle = 'Generate keys first';
+            resultText = 'Please generate an RSA key pair.';
+          });
+          return;
+        }
+
+        final encrypted = rsaService.encrypt(message, rsaKeyPair);
+
+        setState(() {
+          encryptedMessage = encrypted;
+          resultTitle = 'Encrypted with RSA-OAEP';
+          resultText = encrypted;
+          decryptedText = '';
+        });
+      }
+    } catch (e) {
+      setState(() {
+        resultTitle = 'Encryption failed';
+        resultText = e.toString();
+      });
     }
-    setState(() {
-      resultTitle = 'Encrypted with public key';
-      resultText = modPow(messageValue, publicExponent, modulus).toString();
-    });
   }
 
-  void onDecrypt() {
-    int? cipherValue = int.tryParse(resultText.trim());
-    if (cipherValue == null) {
-      return;
-    }
-    int plainValue = modPow(cipherValue, privateExponent, modulus);
+  
+void onDecrypt() {
+  if (encryptedMessage == null) {
     setState(() {
-      decryptedText = plainValue.toString();
+      resultTitle = 'Nothing to decrypt';
+      resultText = 'Encrypt a message first.';
+    });
+    return;
+  }
+
+  try {
+    String decrypted;
+
+    if (isToyDemo) {
+      final cipher = int.tryParse(encryptedMessage!);
+
+      if (cipher == null) return;
+
+      decrypted = rsaService.toyDecrypt(
+        cipher,
+        privateExponent,
+        modulus,
+      ).toString();
+    } else {
+      if (rsaKeyPair == null) return;
+
+      decrypted = rsaService.decrypt(
+        encryptedMessage!,
+        rsaKeyPair,
+      );
+    }
+
+    setState(() {
+      decryptedText = decrypted;
       resultTitle = 'Decrypted with private key';
-      resultText = plainValue.toString();
+      resultText = decrypted;
+    });
+  } catch (e) {
+    setState(() {
+      resultTitle = 'Decryption failed';
+      resultText = 'Unable to decrypt this message.';
+      decryptedText = '';
     });
   }
+}
 
   void onCopy() {
     Clipboard.setData(ClipboardData(text: resultText));
@@ -235,19 +343,34 @@ class RsaCipherScreenState extends State<RsaCipherScreen> {
                                   ),
                                 ),
                                 SizedBox(height: 8),
-                                Text(
-                                  'e = $publicExponent',
-                                  style: AppStyles.style14Bold.copyWith(
-                                    color: AppColors.backgroundClr,
+                                if (isToyDemo)
+                                  Text(
+                                    'e = $publicExponent',
+                                    style: AppStyles.style14Bold.copyWith(
+                                      color: AppColors.backgroundClr,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    rsaKeyPair == null ? 'Not generated' : 'RSA-2048',
+                                    style: AppStyles.style14Bold.copyWith(
+                                      color: AppColors.backgroundClr,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  'n = $modulus',
-                                  style: AppStyles.style14Bold.copyWith(
-                                    color: AppColors.backgroundClr,
+                                if (isToyDemo)
+                                  Text(
+                                    'n = $modulus',
+                                    style: AppStyles.style14Bold.copyWith(
+                                      color: AppColors.backgroundClr,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    'Public key ready',
+                                    style: AppStyles.style12Medium.copyWith(
+                                      color: AppColors.backgroundClr,
+                                    ),
                                   ),
-                                ),
-                                SizedBox(height: 10),
                                 InkWell(
                                   onTap: () => Clipboard.setData(
                                     ClipboardData(
@@ -295,19 +418,35 @@ class RsaCipherScreenState extends State<RsaCipherScreen> {
                                   ),
                                 ),
                                 SizedBox(height: 8),
+                               if (isToyDemo)
                                 Text(
                                   'd = $privateExponent',
                                   style: AppStyles.style14Bold.copyWith(
                                     color: AppColors.textPrimaryClr,
                                   ),
+                                )
+                              else
+                                Text(
+                                  rsaKeyPair == null ? 'Not generated' : 'RSA-2048',
+                                  style: AppStyles.style14Bold.copyWith(
+                                    color: AppColors.textPrimaryClr,
+                                  ),
                                 ),
+
+                              if (isToyDemo)
                                 Text(
                                   'n = $modulus',
                                   style: AppStyles.style14Bold.copyWith(
                                     color: AppColors.textPrimaryClr,
                                   ),
+                                )
+                              else
+                                Text(
+                                  'Private key ready',
+                                  style: AppStyles.style12Medium.copyWith(
+                                    color: AppColors.textSecondaryClr,
+                                  ),
                                 ),
-                                SizedBox(height: 10),
                                 InkWell(
                                   onTap: () => Clipboard.setData(
                                     ClipboardData(
@@ -339,7 +478,9 @@ class RsaCipherScreenState extends State<RsaCipherScreen> {
                       ],
                     ),
                     SizedBox(height: 16),
-                    CipherFieldLabel(text: 'Message - integer less than n'),
+                    CipherFieldLabel(text: isToyDemo
+                                              ? 'Message - integer less than n'
+                                              : 'Message - maximum 190 bytes',),
                     CipherTextField(
                       controller: messageController,
                       onChanged: (value) {},

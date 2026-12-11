@@ -38,6 +38,8 @@ dependencies:
   crypto: ^3.0.8
   dart_des: ^1.0.2
   cryptography: ^2.9.0
+  pointycastle: ^4.0.0
+  rsa_oaep_dart: ^0.1.6
 
 dev_dependencies:
   flutter_test:

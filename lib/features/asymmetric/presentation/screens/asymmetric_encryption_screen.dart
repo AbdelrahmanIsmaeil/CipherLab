@@ -2,7 +2,7 @@ import 'package:cipherlab/features/asymmetric/presentation/screens/hybrid_encryp
 import 'package:cipherlab/features/asymmetric/presentation/widgets/info_card.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/key_pair_card.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/primary_arrow_button.dart';
-import 'package:cipherlab/features/classical/presentation/screens/rsa_cipher_screen.dart';
+import 'package:cipherlab/features/asymmetric/presentation/screens/rsa_cipher_screen.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_headline.dart';
