@@ -62,10 +62,8 @@ class HybridViewModel extends ChangeNotifier {
       isLoading = true;
       notifyListeners();
 
-      // Generate RSA key pair
       rsaKeyPair = rsaService.generateKeys();
 
-      // Perform hybrid encryption
       encryptedEnvelope = await hybridService.encrypt(
         messageController.text,
         rsaKeyPair,
@@ -126,10 +124,8 @@ class HybridViewModel extends ChangeNotifier {
       isLoading = true;
       notifyListeners();
 
-      // Generate a different RSA key pair
       final wrongKeyPair = rsaService.generateKeys();
 
-      // Try decrypting with the wrong private key
       await hybridService.decrypt(
         encryptedEnvelope!,
         wrongKeyPair,

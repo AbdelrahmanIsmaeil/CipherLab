@@ -2,7 +2,10 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
 class Sha256Service {
-  static String hash(String text) {
-    return sha256.convert(utf8.encode(text)).toString();
+  String generateHash(String message) {
+    final bytes = utf8.encode(message);
+    final digest = sha256.convert(bytes);
+
+    return digest.toString();
   }
 }
