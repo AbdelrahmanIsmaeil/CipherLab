@@ -10,6 +10,7 @@ import 'package:cipherlab/features/classical/presentation/widgets/cipher_result_
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:cryptography/cryptography.dart';
 
 class AesCipherScreen extends StatefulWidget {
   const AesCipherScreen({super.key});
@@ -27,22 +28,201 @@ class AesCipherScreenState extends State<AesCipherScreen> {
   );
 
   int keySize = 128;
-  List<int> keySizes = [128, 192, 256];
-  String selectedMode = 'ECB · single block';
-  List<String> modes = [
-    'ECB · single block',
-    'CBC · chained blocks',
-    'CTR · counter mode',
-  ];
-
   String resultTitle = '';
   String resultText = '';
-  int navIndex = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    onEncrypt();
+  SecretBox? lastSecretBox;
+
+  AesGcm getAlgorithm() {
+    switch (keySize) {
+      case 128:
+        return AesGcm.with128bits();
+
+      case 192:
+        return AesGcm.with192bits();
+
+      case 256:
+        return AesGcm.with256bits();
+
+      default:
+        throw FormatException('Invalid AES key size.');
+    }
+  }
+
+  void onKeySizeChanged(int size) {
+    setState(() {
+      keySize = size;
+      keyController.text = '00' * (size ~/ 8);
+      lastSecretBox = null;
+      resultTitle = '';
+      resultText = '';
+    });
+  }
+
+  List<int> hexToBytes(String hex) {
+    hex = hex.replaceAll(RegExp(r'\s+'), '');
+
+    if (hex.isEmpty ||
+        hex.length.isOdd ||
+        !RegExp(r'^[0-9a-fA-F]+$').hasMatch(hex)) {
+      throw FormatException('Invalid hexadecimal data');
+    }
+
+    return [
+      for (int i = 0; i < hex.length; i += 2)
+        int.parse(hex.substring(i, i + 2), radix: 16),
+    ];
+  }
+
+  List<int> getKeyBytes() {
+    final key = hexToBytes(keyController.text);
+
+    if (key.length != keySize ~/ 8) {
+      throw FormatException('Invalid AES-$keySize key length');
+    }
+
+    return key;
+  }
+
+  String bytesToHex(List<int> bytes) =>
+    bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join().toUpperCase();
+
+  Future<void> onEncrypt() async {
+    try {
+      final plainText = hexToBytes(blockController.text);
+      final keyBytes = getKeyBytes();
+
+      final algorithm = getAlgorithm();
+
+      final secretKey = SecretKey(keyBytes);
+
+      final nonce = algorithm.newNonce();
+
+      // Encrypt the plaintext.
+      final secretBox = await algorithm.encrypt(
+        plainText,
+        secretKey: secretKey,
+        nonce: nonce,
+      );
+
+      if (!mounted) return;
+
+      lastSecretBox = secretBox;
+
+      final cipherText = bytesToHex(secretBox.cipherText);
+      final nonceHex = bytesToHex(secretBox.nonce);
+      final tagHex = bytesToHex(secretBox.mac.bytes);
+
+      blockController.text = cipherText;
+
+      setState(() {
+        resultTitle = 'Encrypted · AES-$keySize-GCM';
+
+        resultText =
+            'Plaintext:\n${bytesToHex(plainText)}\n\n'
+            'Ciphertext:\n$cipherText\n\n'
+            'Nonce:\n$nonceHex\n\n'
+            'Authentication Tag:\n$tagHex';
+      });
+    } on FormatException catch (e) {
+      showError(e.message);
+    } catch (_) {
+      showError(
+        'Encryption failed. Please check your input and key.',
+      );
+    }
+  }
+
+  Future<void> onDecrypt() async {
+    try {
+      if (lastSecretBox == null) {
+        showError(
+          'Please encrypt data first before decrypting.',
+        );
+        return;
+      }
+
+      final cipherText = hexToBytes(blockController.text);
+      final keyBytes = getKeyBytes();
+
+      final algorithm = getAlgorithm();
+
+      final secretKey = SecretKey(keyBytes);
+
+      final secretBox = SecretBox(
+        cipherText,
+        nonce: lastSecretBox!.nonce,
+        mac: lastSecretBox!.mac,
+      );
+
+      final decrypted = await algorithm.decrypt(
+        secretBox,
+        secretKey: secretKey,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        resultTitle = 'Decrypted · AES-$keySize-GCM';
+
+        resultText =
+            'Recovered Plaintext:\n${bytesToHex(decrypted)}';
+      });
+    } on FormatException catch (e) {
+      showError(e.message);
+    } catch (_) {
+      
+      showError(
+        'Authentication failed! Wrong key or modified ciphertext',
+      );
+
+      if (mounted) {
+        setState(() {
+          resultTitle = 'Decryption failed';
+          resultText = 'Data authentication failed.';
+        });
+      }
+    }
+  }
+
+  void onCopy() {
+    if (resultText.isEmpty) {
+      showError('There is no result to copy');
+      return;
+    }
+
+    Clipboard.setData(
+      ClipboardData(text: resultText),
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Copied successfully'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void showError(String message) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: AppStyles.style14SemiBold.copyWith(
+            color: Colors.white,
+          ),
+        ),
+        backgroundColor: Colors.red.shade700,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 3),
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+    );
   }
 
   @override
@@ -50,57 +230,6 @@ class AesCipherScreenState extends State<AesCipherScreen> {
     blockController.dispose();
     keyController.dispose();
     super.dispose();
-  }
-
-  int getRoundsCount() {
-    if (keySize == 192) {
-      return 12;
-    }
-    if (keySize == 256) {
-      return 14;
-    }
-    return 10;
-  }
-
-  void onKeySizeChanged(int size) {
-    setState(() {
-      keySize = size;
-      resultTitle = 'Encrypted · ${getRoundsCount()} rounds';
-    });
-  }
-
-  void onModeChanged(String value) {
-    setState(() {
-      selectedMode = value;
-    });
-  }
-
-  void onBlockChanged(String value) {}
-
-  void onKeyChanged(String value) {}
-
-  void onEncrypt() {
-    setState(() {
-      resultTitle = 'Encrypted · ${getRoundsCount()} rounds';
-      resultText = '69c4e0d86a7b0430\nd8cdb78070b4c55a';
-    });
-  }
-
-  void onDecrypt() {
-    setState(() {
-      resultTitle = 'Decrypted · ${getRoundsCount()} rounds';
-      resultText = blockController.text;
-    });
-  }
-
-  void onCopy() {
-    Clipboard.setData(ClipboardData(text: resultText));
-  }
-
-  void onNavTap(int index) {
-    setState(() {
-      navIndex = index;
-    });
   }
 
   @override
@@ -138,7 +267,7 @@ class AesCipherScreenState extends State<AesCipherScreen> {
                         border: Border.all(color: AppColors.borderClr),
                       ),
                       child: Row(
-                        children: keySizes.map((size) {
+                        children: [128, 192, 256].map((size) {
                           bool isSelected = keySize == size;
                           return Expanded(
                             child: InkWell(
@@ -171,48 +300,46 @@ class AesCipherScreenState extends State<AesCipherScreen> {
                     CipherFieldLabel(text: 'Plaintext / ciphertext · hex'),
                     CipherTextField(
                       controller: blockController,
-                      onChanged: onBlockChanged,
+                      onChanged: null,
                     ),
                     SizedBox(height: 16),
                     CipherFieldLabel(text: 'Secret key · $keySize-bit hex'),
                     CipherTextField(
                       controller: keyController,
-                      onChanged: onKeyChanged,
+                      onChanged: null,
                     ),
                     SizedBox(height: 16),
                     CipherFieldLabel(text: 'Encryption mode'),
                     SizedBox(height: 10),
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      width: double.infinity,
+                      padding: EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceClr,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: AppColors.borderClr),
                       ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: selectedMode,
-                          isExpanded: true,
-                          dropdownColor: AppColors.surfaceClr,
-                          icon: Icon(
-                            Icons.keyboard_arrow_down,
-                            color: AppColors.textSecondaryClr,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.verified_user_outlined,
+                            color: AppColors.primaryClr,
                           ),
-                          style: AppStyles.style14Regular.copyWith(
-                            color: AppColors.textPrimaryClr,
+                          SizedBox(width: 12),
+                          Text(
+                            'AES-GCM',
+                            style: AppStyles.style14SemiBold.copyWith(
+                              color: AppColors.textPrimaryClr,
+                            ),
                           ),
-                          items: modes.map((mode) {
-                            return DropdownMenuItem<String>(
-                              value: mode,
-                              child: Text(mode),
-                            );
-                          }).toList(),
-                          onChanged: (value) {
-                            if (value != null) {
-                              onModeChanged(value);
-                            }
-                          },
-                        ),
+                          Spacer(),
+                          Text(
+                            'Authenticated',
+                            style: AppStyles.style12Regular.copyWith(
+                              color: AppColors.primaryClr,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     SizedBox(height: 16),
@@ -231,7 +358,7 @@ class AesCipherScreenState extends State<AesCipherScreen> {
                         border: Border.all(color: AppColors.borderClr),
                       ),
                       child: Text(
-                        'ECB is shown for learning only. Use authenticated AES-GCM with a fresh nonce in production.',
+                        "AES-GCM provides encryption and authentication. A fresh nonce is generated for every encryption",
                         style: AppStyles.style12Regular.copyWith(
                           color: AppColors.textSecondaryClr,
                           height: 1.45,
