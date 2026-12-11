@@ -121,10 +121,10 @@ class CaesarCipherScreenState extends State<CaesarCipherScreen> {
                     SizedBox(height: 8),
                     CipherResultBox(title: statusMessage, result: resultText),
                     SizedBox(height: 14),
-                    HowItWorksCard(),
+                    HowItWorksCard(howItWork:  'With a shift of 3, A becomes D. Decrypt by shifting each letter three places back.',),
                     SizedBox(height: 12),
                     LearningOnlyCard(
-                      learningText: 'Caesar cipher is a basic educational method and is not secure for protecting sensitive data.',
+                      learningText: 'Only 25 possible keys. Brute force can reveal any message',
                     ),
                   ],
                 ),

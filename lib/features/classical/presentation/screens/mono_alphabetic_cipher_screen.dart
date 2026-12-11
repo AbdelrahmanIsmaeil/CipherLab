@@ -162,7 +162,7 @@ class MonoAlphabeticCipherScreenState
                     CipherResultBox(title: statusText, result: outputText),
                     SizedBox(height: 16),
                     LearningOnlyCard(
-                      learningText: 'A valid key uses all 26 letters exactly once. Frequency analysis can still break this cipher.',
+                      learningText: 'A valid key uses all 26 letters exactly once. Frequency analysis can still break this cipher',
                     ),
                   ],
                 ),

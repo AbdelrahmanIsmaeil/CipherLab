@@ -1,4 +1,4 @@
-class PlayFairCipher {
+class  PlayFairCipher {
   static String cleanText(String input) {
     return input
         .toUpperCase()

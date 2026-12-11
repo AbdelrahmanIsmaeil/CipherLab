@@ -7,6 +7,7 @@ import 'package:cipherlab/features/classical/presentation/widgets/cipher_output_
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_result_box.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_text_field.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/keyword_matrix_card.dart';
+import 'package:cipherlab/features/classical/presentation/widgets/learning_only_card.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/play_fair_cipher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -29,7 +30,6 @@ class _PlayFairScreenState extends State<PlayFairScreen> {
   List<String> cells = [];
   String resultTitle = '';
   String resultText = '';
-  int navIndex = 0;
 
   @override
   void initState() {
@@ -76,13 +76,7 @@ class _PlayFairScreenState extends State<PlayFairScreen> {
   void onCopy() {
     Clipboard.setData(ClipboardData(text: resultText));
   }
-
-  void onNavTap(int index) {
-    setState(() {
-      navIndex = index;
-    });
-  }
-
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -128,6 +122,9 @@ class _PlayFairScreenState extends State<PlayFairScreen> {
                     SizedBox(height: 10),
                     CipherResultBox(title: resultTitle, result: resultText),
                     SizedBox(height: 16),
+                    LearningOnlyCard(
+                      learningText: 'Frequency Analysis Of Letter Pairs',
+                    ),
                   ],
                 ),
               ),

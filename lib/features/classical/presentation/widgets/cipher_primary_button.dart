@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 class CipherPrimaryButton extends StatelessWidget {
   final String label;
   final void Function()? onTap;
+  final bool isSelected;
 
-  const CipherPrimaryButton({super.key, required this.label, required this.onTap});
+  const CipherPrimaryButton({super.key, required this.label, required this.onTap, this.isSelected = false,});
 
   @override
   Widget build(BuildContext context) {
@@ -15,15 +16,15 @@ class CipherPrimaryButton extends StatelessWidget {
       child: Container(
         height: 52,
         decoration: BoxDecoration(
-          color: AppColors.primaryClr,
+          color: isSelected ? AppColors.primaryClr : AppColors.surfaceClr,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(label, style: AppStyles.style16Bold),
+            Text(label, style: AppStyles.style16Bold.copyWith(color: isSelected ? AppColors.backgroundClr : AppColors.whiteClr)),
             SizedBox(width: 6),
-            Icon(Icons.arrow_forward, size: 16, color: AppColors.blackClr),
+            Icon(Icons.arrow_forward, size: 16, color: isSelected ? AppColors.backgroundClr : AppColors.whiteClr),
           ],
         ),
       ),

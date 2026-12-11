@@ -4,7 +4,8 @@ import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
 
 class HowItWorksCard extends StatelessWidget {
-  const HowItWorksCard({super.key});
+  const HowItWorksCard({super.key, required this.howItWork});
+  final String howItWork;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class HowItWorksCard extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'Classical ciphers explain the foundations, but must never be used to protect real data.',
+            howItWork,
             style: AppStyles.style14Regular.copyWith(
               color: AppColors.textSecondaryClr,
             ),

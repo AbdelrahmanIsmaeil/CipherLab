@@ -82,7 +82,7 @@ class ClassicalEncryptionScreen extends StatelessWidget {
                 ),
 
                 SizedBox(height: 18),
-                HowItWorksCard(),
+                HowItWorksCard(howItWork: 'Classical ciphers explain the foundations, but must never be used to protect real data',),
                 SizedBox(height: 18),
                 StartCaesarButton(),
                 SizedBox(height: 50),
