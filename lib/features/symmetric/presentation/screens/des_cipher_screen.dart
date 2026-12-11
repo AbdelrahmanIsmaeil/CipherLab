@@ -8,11 +8,15 @@ import 'package:cipherlab/features/classical/presentation/widgets/cipher_result_
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_text_field.dart';
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
+import 'package:cipherlab/features/classical/presentation/widgets/how_it_works_card.dart';
+import 'package:cipherlab/features/symmetric/presentation/widgets/info_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:convert';
+import 'package:dart_des/dart_des.dart';
 
 class DesCipherScreen extends StatefulWidget {
-  DesCipherScreen({super.key});
+  const DesCipherScreen({super.key});
 
   @override
   State<DesCipherScreen> createState() => DesCipherScreenState();
@@ -54,18 +58,65 @@ class DesCipherScreenState extends State<DesCipherScreen> {
 
   void onKeyChanged(String value) {}
 
+  
+  List<int> getInputBytes(String value) {
+    if (encodingMode == 'Hex') {
+      return hexToBytes(value);
+    }
+
+    final bytes = utf8.encode(value);
+
+    if (bytes.length != 8) {
+      throw Exception('Text must be exactly 8 bytes.');
+    }
+
+    return bytes;
+  }
+
   void onEncrypt() {
-    setState(() {
-      resultTitle = 'Block encrypted';
-      resultText = '85E813540F0AB405';
-    });
+    try {
+      final block = getInputBytes(blockController.text);
+      final key = getInputBytes(keyController.text);
+
+      final des = DES(
+        key: key,
+        mode: DESMode.ECB,
+        paddingType: DESPaddingType.None,
+      );
+
+      final encrypted = des.encrypt(block);
+
+      setState(() {
+        resultTitle = 'Block encrypted';
+        resultText = bytesToHex(encrypted);
+      });
+    } catch (e) {
+      showError(e.toString());
+    }
   }
 
   void onDecrypt() {
-    setState(() {
-      resultTitle = 'Block decrypted';
-      resultText = '0123456789ABCDEF';
-    });
+    try {
+      final block = hexToBytes(blockController.text);
+      final key = getInputBytes(keyController.text);
+
+      final des = DES(
+        key: key,
+        mode: DESMode.ECB,
+        paddingType: DESPaddingType.None,
+      );
+
+      final decrypted = des.decrypt(block);
+
+      setState(() {
+        resultTitle = 'Block decrypted';
+        resultText = encodingMode == 'Hex'
+            ? bytesToHex(decrypted)
+            : utf8.decode(decrypted, allowMalformed: true);
+      });
+    } catch (e) {
+      showError(e.toString());
+    }
   }
 
   void onCopy() {
@@ -77,6 +128,50 @@ class DesCipherScreenState extends State<DesCipherScreen> {
       navIndex = index;
     });
   }
+  List<int> hexToBytes(String hex) {
+    final cleanHex = hex.replaceAll(RegExp(r'\s+'), '');
+
+    if (!RegExp(r'^[0-9a-fA-F]{16}$').hasMatch(cleanHex)) {
+      throw Exception('Enter exactly 16 hexadecimal characters');
+    }
+
+    return List.generate(
+      8,
+      (i) => int.parse(
+        cleanHex.substring(i * 2, i * 2 + 2),
+        radix: 16,
+      ),
+    );
+  }
+
+  String bytesToHex(List<int> bytes) {
+    return bytes
+        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+        .join()
+        .toUpperCase();
+  }
+
+  void showError(String message) {
+  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        message,
+        style: AppStyles.style14SemiBold.copyWith(
+          color: Colors.white,
+        ),
+      ),
+      backgroundColor: Colors.red.shade700,
+      behavior: SnackBarBehavior.floating,
+      duration: Duration(seconds: 3),
+      margin: EdgeInsets.all(16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -179,9 +274,7 @@ class DesCipherScreenState extends State<DesCipherScreen> {
                       onChanged: onKeyChanged,
                     ),
                     SizedBox(height: 16),
-                    CipherFieldLabel(
-                      text: 'ECB - single-block demonstration\n56 effective key bits. DES is no longer secure.',
-                    ),
+                    InfoCard(),
                     SizedBox(height: 16),
                     CipherActionRow(onEncrypt: onEncrypt, onDecrypt: onDecrypt),
                     SizedBox(height: 20),
@@ -189,9 +282,7 @@ class DesCipherScreenState extends State<DesCipherScreen> {
                     SizedBox(height: 10),
                     CipherResultBox(title: resultTitle, result: resultText),
                     SizedBox(height: 16),
-                    CipherFieldLabel(
-                      text: 'HOW IT WORKS\nSplit -> expand -> substitute -> permute. Repeat for 16 rounds, then apply the final permutation.',
-                    ),
+                    HowItWorksCard(howItWork: "Split → expand → substitute → permute.\nRepeat for 16 rounds, then apply the final permutation")
                   ],
                 ),
               ),

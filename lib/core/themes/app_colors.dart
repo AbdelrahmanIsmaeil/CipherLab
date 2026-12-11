@@ -25,7 +25,8 @@ class AppColors {
   static const Color blackClr = Color(0xFF000000);
   static const Color successClr = Color(0xFF22C55E);
   static const Color successLightClr = Color(0xFF5EE6A8);
-  static const Color warningClr = Color(0xFFFFB84D);
+  static const Color warningClr = Color(0xFFFFB84D); 
   static const Color errorClr = Color(0xFFEF4444);
   static const Color infoClr = Color(0xFF3B82F6);
+  static const Color cardECDClr = Color(0xFF2A2819);
 }
