@@ -1,5 +1,6 @@
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
+import 'package:cipherlab/core/utils/validators/cipher_validator.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_action_row.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
@@ -8,6 +9,8 @@ import 'package:cipherlab/features/classical/presentation/widgets/cipher_headlin
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_output_header.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_result_box.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_text_field.dart';
+import 'package:cipherlab/features/symmetric/presentation/widgets/authenticated.dart';
+import 'package:cipherlab/features/symmetric/presentation/widgets/last_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cryptography/cryptography.dart';
@@ -30,6 +33,7 @@ class AesCipherScreenState extends State<AesCipherScreen> {
   int keySize = 128;
   String resultTitle = '';
   String resultText = '';
+  bool isError = false;
 
   SecretBox? lastSecretBox;
 
@@ -37,20 +41,18 @@ class AesCipherScreenState extends State<AesCipherScreen> {
     switch (keySize) {
       case 128:
         return AesGcm.with128bits();
-
       case 192:
         return AesGcm.with192bits();
-
       case 256:
         return AesGcm.with256bits();
-
       default:
-        throw FormatException('Invalid AES key size.');
+        throw FormatException('Invalid AES key size');
     }
   }
 
   void onKeySizeChanged(int size) {
     setState(() {
+      isError = false;
       keySize = size;
       keyController.text = '00' * (size ~/ 8);
       lastSecretBox = null;
@@ -88,17 +90,28 @@ class AesCipherScreenState extends State<AesCipherScreen> {
     bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join().toUpperCase();
 
   Future<void> onEncrypt() async {
+    final messageError =
+      CipherValidator.validateAesMessage(blockController.text);
+
+    final keyError =
+        CipherValidator.validateAesKey(keyController.text, keySize);
+
+    if (messageError != null || keyError != null) {
+      setState(() {
+        isError = true;
+        resultTitle = 'Encryption failed';
+        resultText = messageError ?? keyError!;
+      });
+      return;
+    }
     try {
       final plainText = hexToBytes(blockController.text);
       final keyBytes = getKeyBytes();
 
       final algorithm = getAlgorithm();
-
       final secretKey = SecretKey(keyBytes);
-
       final nonce = algorithm.newNonce();
 
-      // Encrypt the plaintext.
       final secretBox = await algorithm.encrypt(
         plainText,
         secretKey: secretKey,
@@ -106,39 +119,47 @@ class AesCipherScreenState extends State<AesCipherScreen> {
       );
 
       if (!mounted) return;
+      setState(() {
+      isError = false;
+      resultTitle = 'Encrypted · AES-$keySize-GCM';
+      resultText =
+          'Plaintext:\n${bytesToHex(plainText)}\n\n'
+          'Ciphertext:\n${bytesToHex(secretBox.cipherText)}\n\n'
+          'Nonce:\n${bytesToHex(secretBox.nonce)}\n\n'
+          'Authentication Tag:\n${bytesToHex(secretBox.mac.bytes)}';
 
       lastSecretBox = secretBox;
-
-      final cipherText = bytesToHex(secretBox.cipherText);
-      final nonceHex = bytesToHex(secretBox.nonce);
-      final tagHex = bytesToHex(secretBox.mac.bytes);
-
-      blockController.text = cipherText;
-
-      setState(() {
-        resultTitle = 'Encrypted · AES-$keySize-GCM';
-
-        resultText =
-            'Plaintext:\n${bytesToHex(plainText)}\n\n'
-            'Ciphertext:\n$cipherText\n\n'
-            'Nonce:\n$nonceHex\n\n'
-            'Authentication Tag:\n$tagHex';
       });
-    } on FormatException catch (e) {
-      showError(e.message);
-    } catch (_) {
-      showError(
-        'Encryption failed. Please check your input and key.',
-      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+      isError = true;
+      resultTitle = 'Encryption failed';
+      resultText = e.toString();
+    });
     }
   }
 
   Future<void> onDecrypt() async {
+    final messageError =
+    CipherValidator.validateAesCipherText(blockController.text);
+    final keyError =
+        CipherValidator.validateAesKey(keyController.text, keySize);
+    if (messageError != null || keyError != null) {
+      setState(() {
+        isError = true;
+        resultTitle = 'Decryption failed';
+        resultText = messageError ?? keyError!;
+      });
+      return;
+    }
     try {
       if (lastSecretBox == null) {
-        showError(
-          'Please encrypt data first before decrypting.',
-        );
+        setState(() {
+            isError = true;
+            resultTitle = 'Decryption failed';
+            resultText = 'Please encrypt data first before decrypting.';
+          });
         return;
       }
 
@@ -163,23 +184,25 @@ class AesCipherScreenState extends State<AesCipherScreen> {
       if (!mounted) return;
 
       setState(() {
+        isError = false;
         resultTitle = 'Decrypted · AES-$keySize-GCM';
 
         resultText =
             'Recovered Plaintext:\n${bytesToHex(decrypted)}';
       });
     } on FormatException catch (e) {
-      showError(e.message);
+      if (!mounted) return;
+      setState(() {
+        isError = true;
+        resultTitle = 'Decryption failed';
+        resultText = e.message;
+      });
     } catch (_) {
-      
-      showError(
-        'Authentication failed! Wrong key or modified ciphertext',
-      );
-
       if (mounted) {
         setState(() {
+          isError = true;
           resultTitle = 'Decryption failed';
-          resultText = 'Data authentication failed.';
+          resultText = 'Data authentication failed';
         });
       }
     }
@@ -187,7 +210,6 @@ class AesCipherScreenState extends State<AesCipherScreen> {
 
   void onCopy() {
     if (resultText.isEmpty) {
-      showError('There is no result to copy');
       return;
     }
 
@@ -199,28 +221,6 @@ class AesCipherScreenState extends State<AesCipherScreen> {
       const SnackBar(
         content: Text('Copied successfully'),
         behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void showError(String message) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: AppStyles.style14SemiBold.copyWith(
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: Colors.red.shade700,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
-        margin: const EdgeInsets.all(16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
       ),
     );
   }
@@ -253,8 +253,8 @@ class AesCipherScreenState extends State<AesCipherScreen> {
                     CipherBreadcrumb(text: 'SYMMETRIC / MODERN STANDARD'),
                     SizedBox(height: 12),
                     CipherHeadline(
-                      title: 'Serious security.\nMade tangible',
-                      subtitle: 'Experiment with the Rijndael block cipher.',
+                      title: 'Serious security\nMade tangible',
+                      subtitle: 'Experiment with the Rijndael block cipher',
                     ),
                     SizedBox(height: 20),
                     CipherFieldLabel(text: 'Key size (bits)'),
@@ -311,60 +311,15 @@ class AesCipherScreenState extends State<AesCipherScreen> {
                     SizedBox(height: 16),
                     CipherFieldLabel(text: 'Encryption mode'),
                     SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceClr,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.borderClr),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.verified_user_outlined,
-                            color: AppColors.primaryClr,
-                          ),
-                          SizedBox(width: 12),
-                          Text(
-                            'AES-GCM',
-                            style: AppStyles.style14SemiBold.copyWith(
-                              color: AppColors.textPrimaryClr,
-                            ),
-                          ),
-                          Spacer(),
-                          Text(
-                            'Authenticated',
-                            style: AppStyles.style12Regular.copyWith(
-                              color: AppColors.primaryClr,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    Authenticated(),
                     SizedBox(height: 16),
                     CipherActionRow(onEncrypt: onEncrypt, onDecrypt: onDecrypt),
                     SizedBox(height: 20),
                     CipherOutputHeader(onCopy: onCopy),
                     SizedBox(height: 10),
-                    CipherResultBox(title: resultTitle, result: resultText),
+                    CipherResultBox(title: resultTitle, result: resultText, isError: isError,),
                     SizedBox(height: 16),
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceClr,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.borderClr),
-                      ),
-                      child: Text(
-                        "AES-GCM provides encryption and authentication. A fresh nonce is generated for every encryption",
-                        style: AppStyles.style12Regular.copyWith(
-                          color: AppColors.textSecondaryClr,
-                          height: 1.45,
-                        ),
-                      ),
-                    ),
+                    LastContainer(),
                   ],
                 ),
               ),

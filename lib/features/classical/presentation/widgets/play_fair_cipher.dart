@@ -22,11 +22,12 @@ class  PlayFairCipher {
     int i = 0;
     while (i < text.length) {
       final String a = text[i];
+      final String filler = a == 'X' ? 'Q' : 'X';
       if (i + 1 >= text.length) {
-        pairs.add(a + 'X');
+        pairs.add(a + filler);
         i += 1;
       } else if (text[i + 1] == a) {
-        pairs.add(a + 'X');
+        pairs.add(a + filler);
         i += 1;
       } else {
         pairs.add(a + text[i + 1]);

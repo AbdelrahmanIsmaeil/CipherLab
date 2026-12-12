@@ -47,6 +47,8 @@ class HybridViewModel extends ChangeNotifier {
 
   void onMessageChanged(String value) {
     encryptedEnvelope = null;
+    resultTitle = 'Message changed';
+    resultText = 'Encrypt the new message to generate an envelope';
     notifyListeners();
   }
 

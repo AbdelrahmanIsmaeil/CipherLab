@@ -11,6 +11,7 @@ import 'package:cipherlab/features/classical/presentation/widgets/cipher_text_fi
 import 'package:cipherlab/features/classical/presentation/widgets/learning_only_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:cipherlab/core/utils/validators/cipher_validator.dart';
 
 class TranspositionCipherScreen extends StatefulWidget {
   const TranspositionCipherScreen({super.key});
@@ -21,6 +22,7 @@ class TranspositionCipherScreen extends StatefulWidget {
 }
 
 class TranspositionCipherScreenState extends State<TranspositionCipherScreen> {
+  bool isError = false;
   TextEditingController textController = TextEditingController(
     text: 'ATTACKATDAWN',
   );
@@ -32,8 +34,8 @@ class TranspositionCipherScreenState extends State<TranspositionCipherScreen> {
     ['C', 'K', 'A', 'T'],
     ['D', 'A', 'W', 'N'],
   ];
-  String resultTitle = 'Encrypted successfully';
-  String resultText = 'TKAATNACDTAW';
+  String resultTitle = 'Ready to encrypt or decrypt';
+  String resultText = '';
 
   @override
   void dispose() {
@@ -43,33 +45,68 @@ class TranspositionCipherScreenState extends State<TranspositionCipherScreen> {
   }
 
   List<int> readKeys() {
-    List<int> list = [];
-    for (String part in keyController.text.trim().split(RegExp(r'\s+'))) {
-      int? n = int.tryParse(part);
-      if (n != null && n >= 1) list.add(n);
-    }
-    return list.isEmpty ? [3, 1, 4, 2] : list;
-  }
+    final trimmedKey = keyController.text.trim();
 
+    final parts = trimmedKey.contains(RegExp(r'\s'))
+        ? trimmedKey.split(RegExp(r'\s+'))
+        : trimmedKey.split('');
+    List<int> list = [];
+    for (String part in parts) {
+      int? n = int.tryParse(part);
+      if (n != null && n >= 1) {
+        list.add(n);
+      }
+    }
+    return list;
+  }
+  
   List<List<String>> makeRows(String text, int cols) {
     List<List<String>> grid = [];
+
+    if (cols <= 0 || text.isEmpty) return grid;
+
     for (int i = 0; i < text.length; i += cols) {
-      grid.add(text.substring(i, (i + cols).clamp(0, text.length)).split(''));
+      int end = (i + cols < text.length) ? i + cols : text.length;
+      grid.add(text.substring(i, end).split(''));
     }
+
     return grid;
   }
 
   void syncGrid(String _) {
     setState(() {
+    final keyError =
+        CipherValidator.validateColumnarKey(keyController.text);
+
+    if (keyError != null) {
+      keys = [];
+      rows = [];
+    } else {
       keys = readKeys();
+
       String clean = textController.text
           .replaceAll(RegExp(r'\s+'), '')
           .toUpperCase();
+
       rows = makeRows(clean, keys.length);
+    }
+      resultText = '';
+      resultTitle = 'Ready to encrypt or decrypt';
+      isError = false;
     });
   }
 
   void onEncrypt() {
+    final error = validateInputs();
+
+    if (error != null) {
+      setState(() {
+        resultText = '';
+        resultTitle = error;
+        isError = true;
+      });
+      return;
+    }
     keys = readKeys();
     String clean = textController.text
         .replaceAll(RegExp(r'\s+'), '')
@@ -90,10 +127,21 @@ class TranspositionCipherScreenState extends State<TranspositionCipherScreen> {
     setState(() {
       resultTitle = 'Encrypted successfully';
       resultText = out;
+      isError = false;
     });
   }
 
   void onDecrypt() {
+    final error = validateInputs();
+
+    if (error != null) {
+      setState(() {
+        resultText = '';
+        resultTitle = error;
+        isError = true;
+      });
+      return;
+    }
     keys = readKeys();
     String cipher = textController.text
         .replaceAll(RegExp(r'\s+'), '')
@@ -110,28 +158,33 @@ class TranspositionCipherScreenState extends State<TranspositionCipherScreen> {
     List<int> sorted = List<int>.from(keys)..sort();
     int idx = 0;
     for (int k in sorted) {
-      int col = keys.indexOf(k);
-      if (col != -1) {
-        int height = (rem != 0 && col >= rem) ? rowCount - 1 : rowCount;
-        for (int r = 0; r < height && idx < cipher.length; r++) {
-          grid[r][col] = cipher[idx++];
-        }
-      }
+    int col = keys.indexOf(k);
+    int height = (rem != 0 && col >= rem) ? rowCount - 1 : rowCount;
+    for (int r = 0; r < height && idx < cipher.length; r++) {
+      grid[r][col] = cipher[idx++];
     }
+  }
 
-    String plain = '';
-    for (List<String> r in grid) {
-      plain += r.join();
-    }
-
+    String plain = grid.map((row) => row.join()).join();
     setState(() {
       rows = grid;
       resultTitle = 'Decrypted successfully';
       resultText = plain;
+      isError = false;
     });
+  }
+  String? validateInputs() {
+    final messageError =
+        CipherValidator.validateColumnarMessage(textController.text);
+
+    final keyError =
+        CipherValidator.validateColumnarKey(keyController.text);
+
+    return messageError ?? keyError;
   }
 
   void onCopy() {
+    if (resultText.isEmpty || isError) return;
     Clipboard.setData(ClipboardData(text: resultText));
   }
 
@@ -177,7 +230,7 @@ class TranspositionCipherScreenState extends State<TranspositionCipherScreen> {
     children.add(SizedBox(height: 16));
     children.add(
       Text(
-        'READ COLUMNS  ${sorted.join(' -> ')}',
+        'READ COLUMNS  ${sorted.join(' ➔ ')}',
         style: AppStyles.style11Bold.copyWith(
           color: AppColors.backgroundClr,
           letterSpacing: 0.8,
@@ -219,7 +272,7 @@ class TranspositionCipherScreenState extends State<TranspositionCipherScreen> {
                     ),
                     SizedBox(height: 16),
                     CipherFieldLabel(
-                      text: 'Column order - a permutation of 1-4',
+                      text: 'Column order - a permutation of 1 to 4',
                     ),
                     SizedBox(height: 8),
                     CipherTextField(
@@ -244,7 +297,7 @@ class TranspositionCipherScreenState extends State<TranspositionCipherScreen> {
                     SizedBox(height: 20),
                     CipherOutputHeader(onCopy: onCopy),
                     SizedBox(height: 10),
-                    CipherResultBox(title: resultTitle, result: resultText),
+                    CipherResultBox(title: resultTitle, result: resultText,  isError: isError,),
                     SizedBox(height: 16),
                     LearningOnlyCard(
                       learningText: 'Transposition changes position, not identity. Letter frequencies remain unchanged',

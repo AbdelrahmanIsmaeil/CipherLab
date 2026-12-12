@@ -11,11 +11,9 @@ class HybridService {
     String message,
     dynamic keyPair,
   ) async {
-    // 1. Generate AES-256 key
     final secretKey = await aes.newSecretKey();
     final aesKeyBytes = await secretKey.extractBytes();
 
-    // 2. Encrypt message using AES-GCM
     final nonce = aes.newNonce();
 
     final secretBox = await aes.encrypt(
@@ -24,7 +22,6 @@ class HybridService {
       nonce: nonce,
     );
 
-    // 3. Protect AES key using RSA-OAEP
     final encryptedAesKey = rsa.encrypt(
       Uint8List.fromList(aesKeyBytes),
       keyPair.publicKey,
@@ -42,7 +39,6 @@ class HybridService {
     Map<String, dynamic> envelope,
     dynamic keyPair,
   ) async {
-    // 1. Recover the AES key using RSA private key
     final encryptedAesKey = base64Decode(
       envelope['encryptedAesKey'],
     );
@@ -52,17 +48,14 @@ class HybridService {
       keyPair.privateKey,
     );
 
-    // 2. Reconstruct the AES secret key
     final secretKey = SecretKey(aesKeyBytes);
 
-    // 3. Reconstruct the encrypted package
     final secretBox = SecretBox(
       base64Decode(envelope['cipherText']),
       nonce: base64Decode(envelope['nonce']),
       mac: Mac(base64Decode(envelope['mac'])),
     );
 
-    // 4. Decrypt and verify using AES-GCM
     final decryptedBytes = await aes.decrypt(
       secretBox,
       secretKey: secretKey,

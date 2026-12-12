@@ -1,3 +1,4 @@
+import 'package:cipherlab/core/utils/validators/cipher_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_action_row.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
@@ -19,6 +20,7 @@ class CaesarCipherScreen extends StatefulWidget {
 }
 
 class CaesarCipherScreenState extends State<CaesarCipherScreen> {
+  bool isError = false;
   TextEditingController textController = TextEditingController(
     text: 'HELLO WORLD',
   );
@@ -47,18 +49,50 @@ class CaesarCipherScreenState extends State<CaesarCipherScreen> {
   }
 
   void handleEncrypt() {
-    int shiftValue = int.tryParse(shiftController.text.trim()) ?? 3;
+    final messageError =
+      CipherValidator.validateCaesarMessage(textController.text);
+
+  final keyError =
+      CipherValidator.validateCaesarKey(shiftController.text);
+
+  if (messageError != null || keyError != null) {
     setState(() {
-      resultText = shiftAlphabet(textController.text, shiftValue);
+      resultText = '';
+      statusMessage = messageError ?? keyError!;
+      isError = true;
+    });
+    return;
+  }
+    int shiftValue = int.tryParse(shiftController.text.trim()) ?? 3;
+    final normalizedShift = ((shiftValue % 26) + 26) % 26;
+    setState(() {
+      resultText = shiftAlphabet(textController.text, normalizedShift);
       statusMessage = 'Encrypted successfully';
+      isError = false;
     });
   }
 
   void handleDecrypt() {
-    int shiftValue = int.tryParse(shiftController.text.trim()) ?? 3;
+      final messageError =
+      CipherValidator.validateCaesarMessage(textController.text);
+
+  final keyError =
+      CipherValidator.validateCaesarKey(shiftController.text);
+
+  if (messageError != null || keyError != null) {
     setState(() {
-      resultText = shiftAlphabet(textController.text, -shiftValue);
+      resultText = '';
+      statusMessage = messageError ?? keyError!;
+      isError = true;
+    });
+    return;
+  }
+    int shiftValue = int.tryParse(shiftController.text.trim()) ?? 3;
+    final normalizedShift = ((shiftValue % 26) + 26) % 26;
+    setState(() {
+      resultText = shiftAlphabet(textController.text, -normalizedShift);
       statusMessage = 'Decrypted successfully';
+      isError = false;
     });
   }
 
@@ -105,7 +139,7 @@ class CaesarCipherScreenState extends State<CaesarCipherScreen> {
                       onChanged: (value) {},
                     ),
                     SizedBox(height: 16),
-                    CipherFieldLabel(text: 'Shift key · 1-25'),
+                    CipherFieldLabel(text: 'Shift key · Any Integer'),
                     SizedBox(height: 8),
                     CipherTextField(
                       controller: shiftController,
@@ -119,7 +153,7 @@ class CaesarCipherScreenState extends State<CaesarCipherScreen> {
                     SizedBox(height: 20),
                     CipherOutputHeader(onCopy: handleCopyResult),
                     SizedBox(height: 8),
-                    CipherResultBox(title: statusMessage, result: resultText),
+                    CipherResultBox(title: statusMessage, result: resultText, isError: isError,),
                     SizedBox(height: 14),
                     HowItWorksCard(howItWork:  'With a shift of 3, A becomes D. Decrypt by shifting each letter three places back.',),
                     SizedBox(height: 12),

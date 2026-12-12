@@ -57,7 +57,7 @@ class _Sha256ScreenState extends State<Sha256Screen> {
                     CipherBreadcrumb(text: 'Hashing / Digital fingerprints'),
                     SizedBox(height: 14),
                     CipherHeadline(
-                      title: 'Tiny input.\nUnique imprint',
+                      title: 'Tiny input\nUnique imprint',
                       subtitle: 'Turn any message into a fixed-length digest.',
                     ),
                     SizedBox(height: 20),
@@ -92,13 +92,15 @@ class _Sha256ScreenState extends State<Sha256Screen> {
                     ),
                     SizedBox(height: 10),
                     CipherResultBox(
-                      title:  viewModel.hashResult.isEmpty
-                              ? 'Waiting for input'
+                      title: viewModel.hashResult.isEmpty
+                          ? 'Waiting for input'
+                          : viewModel.hashResult == 'Message is required'
+                              ? 'Validation Error'
                               : 'SHA-256 digest generated',
-                      result:
-                          viewModel.hashResult.isEmpty
-                                  ? 'Your hash will appear here'
-                                  : viewModel.hashResult,
+                      result: viewModel.hashResult.isEmpty
+                          ? 'Your hash will appear here'
+                          : viewModel.hashResult,
+                      isError: viewModel.hashResult == 'Message is required',
                     ),
                     SizedBox(height: 14),
                     DigestInfoRow(

@@ -111,6 +111,9 @@ class HybridEncryptionScreenState extends State<HybridEncryptionScreen> {
                           CipherResultBox(
                             title: viewModel.resultTitle,
                             result: viewModel.resultText,
+                            isError: viewModel.resultTitle.contains('Error') ||
+                                      viewModel.resultTitle.contains('failed') ||
+                                      viewModel.resultTitle.contains('No encrypted message'),
                           ),
                         SizedBox(height: 14),
                         NoteCard(

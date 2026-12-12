@@ -30,7 +30,7 @@ class MonoAlphabetCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'PLAIN → CIPHER ALPHABET',
+            'PLAIN ➔ CIPHER ALPHABET',
             style: AppStyles.style12Medium.copyWith(
               color: AppColors.onPrimaryClr,
               letterSpacing: 1.1,

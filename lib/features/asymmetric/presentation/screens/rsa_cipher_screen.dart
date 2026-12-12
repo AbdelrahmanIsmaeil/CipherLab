@@ -1,5 +1,6 @@
 import 'package:cipherlab/core/themes/app_colors.dart';
 import 'package:cipherlab/core/themes/app_styles.dart';
+import 'package:cipherlab/core/utils/validators/cipher_validator.dart';
 import 'package:cipherlab/features/asymmetric/data/services/rsa_service.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_action_row.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
@@ -21,6 +22,7 @@ class RsaCipherScreen extends StatefulWidget {
 
 class RsaCipherScreenState extends State<RsaCipherScreen> {
   final RsaService rsaService = RsaService();
+  bool isError = false;
   TextEditingController messageController = TextEditingController(text: '65');
 
   bool isToyDemo = true;
@@ -41,23 +43,10 @@ class RsaCipherScreenState extends State<RsaCipherScreen> {
     super.dispose();
   }
 
-  int modPow(int base, int exponent, int mod) {
-    int result = 1;
-    int b = base % mod;
-    int exp = exponent;
-    while (exp > 0) {
-      if (exp % 2 == 1) {
-        result = (result * b) % mod;
-      }
-      exp = exp ~/ 2;
-      b = (b * b) % mod;
-    }
-    return result;
-  }
-
   Future<void> onGenerateKeyPair() async {
     if (isToyDemo) {
       setState(() {
+        isError = false;
         resultTitle = 'Toy RSA Demo';
         resultText = 'Ready for encryption';
         decryptedText = '';
@@ -70,19 +59,22 @@ class RsaCipherScreenState extends State<RsaCipherScreen> {
 
     try {
       final keyPair = rsaService.generateKeys();
+      debugPrint('BEFORE SETSTATE: $encryptedMessage');
 
       if (!mounted) return;
 
       setState(() {
+        isError = false;
         rsaKeyPair = keyPair;
         resultTitle = 'RSA-2048 Key Pair Generated';
         resultText = 'Ready for encryption';
         decryptedText = '';
-        encryptedMessage = null;
       });
+      debugPrint('AFTER SETSTATE: $encryptedMessage');
     } catch (e) {
       if (!mounted) return;
       setState(() {
+        isError = true;
         resultTitle = 'Key generation failed';
         resultText = e.toString();
       });
@@ -97,19 +89,40 @@ class RsaCipherScreenState extends State<RsaCipherScreen> {
   void onEncrypt() {
     final message = messageController.text.trim();
 
-    if (message.isEmpty) return;
+    final messageError = CipherValidator.validateRsaMessage(
+    message,
+    isToyDemo: isToyDemo,
+    modulus: modulus,
+    );
 
+    if (messageError != null) {
+    setState(() {
+      isError = true;
+      resultTitle = 'Invalid message';
+      resultText = messageError;
+      encryptedMessage = null;
+      decryptedText = '';
+    });
+    return;
+  }
+
+    if (!isToyDemo) {
+      final keyError = CipherValidator.validateRsaKeyPair(rsaKeyPair);
+
+      if (keyError != null) {
+        setState(() {
+          isError = true;
+          resultTitle = 'Generate keys first';
+          resultText = keyError;
+          encryptedMessage = null;
+          decryptedText = '';
+        });
+        return;
+      }
+    }
     try {
       if (isToyDemo) {
-        final value = int.tryParse(message);
-
-        if (value == null || value < 0 || value >= modulus) {
-          setState(() {
-            resultTitle = 'Invalid message';
-            resultText = 'Enter an integer between 0 and ${modulus - 1}';
-          });
-          return;
-        }
+        final value = int.parse(message);
 
         final encrypted = rsaService.toyEncrypt(
           value,
@@ -118,23 +131,17 @@ class RsaCipherScreenState extends State<RsaCipherScreen> {
         );
 
         setState(() {
+          isError = false;
           encryptedMessage = encrypted.toString();
           resultTitle = 'Encrypted with public key';
           resultText = encryptedMessage!;
           decryptedText = '';
         });
       } else {
-        if (rsaKeyPair == null) {
-          setState(() {
-            resultTitle = 'Generate keys first';
-            resultText = 'Please generate an RSA key pair.';
-          });
-          return;
-        }
-
         final encrypted = rsaService.encrypt(message, rsaKeyPair);
 
         setState(() {
+          isError = false;
           encryptedMessage = encrypted;
           resultTitle = 'Encrypted with RSA-OAEP';
           resultText = encrypted;
@@ -143,6 +150,9 @@ class RsaCipherScreenState extends State<RsaCipherScreen> {
       }
     } catch (e) {
       setState(() {
+        isError = true;
+        encryptedMessage = null;
+        decryptedText = '';
         resultTitle = 'Encryption failed';
         resultText = e.toString();
       });
@@ -151,30 +161,44 @@ class RsaCipherScreenState extends State<RsaCipherScreen> {
 
   
 void onDecrypt() {
-  if (encryptedMessage == null) {
+  final cipherError = CipherValidator.validateRsaCipherText(
+    encryptedMessage,
+    isToyDemo: isToyDemo,
+  );
+  if (cipherError != null) {
     setState(() {
+      isError = true;
       resultTitle = 'Nothing to decrypt';
-      resultText = 'Encrypt a message first.';
+      resultText = cipherError;
+      decryptedText = '';
     });
     return;
+  }
+  if (!isToyDemo) {
+    final keyError = CipherValidator.validateRsaKeyPair(rsaKeyPair);
+
+    if (keyError != null) {
+      setState(() {
+        isError = true;
+        resultTitle = 'Generate keys first';
+        resultText = keyError;
+        decryptedText = '';
+      });
+      return;
+    }
   }
 
   try {
     String decrypted;
 
     if (isToyDemo) {
-      final cipher = int.tryParse(encryptedMessage!);
-
-      if (cipher == null) return;
-
+      final cipher = int.parse(encryptedMessage!);
       decrypted = rsaService.toyDecrypt(
         cipher,
         privateExponent,
         modulus,
       ).toString();
     } else {
-      if (rsaKeyPair == null) return;
-
       decrypted = rsaService.decrypt(
         encryptedMessage!,
         rsaKeyPair,
@@ -182,14 +206,16 @@ void onDecrypt() {
     }
 
     setState(() {
+      isError = false;
       decryptedText = decrypted;
       resultTitle = 'Decrypted with private key';
       resultText = decrypted;
     });
   } catch (e) {
     setState(() {
+      isError = true;
       resultTitle = 'Decryption failed';
-      resultText = 'Unable to decrypt this message.';
+      resultText = 'Unable to decrypt this message';
       decryptedText = '';
     });
   }
@@ -220,8 +246,8 @@ void onDecrypt() {
                     CipherBreadcrumb(text: 'ASYMMETRIC / PUBLIC-KEY CRYPTO'),
                     SizedBox(height: 12),
                     CipherHeadline(
-                      title: 'Two keys.\nDifferent powers',
-                      subtitle: 'A tiny, transparent example of RSA.',
+                      title: 'Two keys\nDifferent powers',
+                      subtitle: 'A tiny, transparent example of RSA',
                     ),
                     SizedBox(height: 18),
                     CipherFieldLabel(text: 'Key profile'),
@@ -232,6 +258,7 @@ void onDecrypt() {
                           child: InkWell(
                             onTap: () {
                               setState(() {
+                                isError = false;
                                 isToyDemo = true;
                               });
                               onGenerateKeyPair();
@@ -263,6 +290,7 @@ void onDecrypt() {
                           child: InkWell(
                             onTap: () {
                               setState(() {
+                                isError = false;
                                 isToyDemo = false;
                               });
                               onGenerateKeyPair();
@@ -372,11 +400,14 @@ void onDecrypt() {
                                     ),
                                   ),
                                 InkWell(
-                                  onTap: () => Clipboard.setData(
-                                    ClipboardData(
-                                      text: 'e=$publicExponent, n=$modulus',
-                                    ),
-                                  ),
+                                  onTap: () {
+                                  if (!isToyDemo && rsaKeyPair == null) return;
+                                    final key = isToyDemo
+                                        ? 'e=$publicExponent, n=$modulus'
+                                        : 'Public Exponent (e): ${rsaKeyPair.publicKey.exponent}\n'
+                                          'Modulus (n): ${rsaKeyPair.publicKey.modulus}';
+                                    Clipboard.setData(ClipboardData(text: key));
+                                  },
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -418,7 +449,7 @@ void onDecrypt() {
                                   ),
                                 ),
                                 SizedBox(height: 8),
-                               if (isToyDemo)
+                              if (isToyDemo)
                                 Text(
                                   'd = $privateExponent',
                                   style: AppStyles.style14Bold.copyWith(
@@ -448,11 +479,15 @@ void onDecrypt() {
                                   ),
                                 ),
                                 InkWell(
-                                  onTap: () => Clipboard.setData(
-                                    ClipboardData(
-                                      text: 'd=$privateExponent, n=$modulus',
-                                    ),
-                                  ),
+                                  onTap: () {
+                                    if (!isToyDemo && rsaKeyPair == null) return;
+                                    final key = isToyDemo
+                                        ? 'd=$privateExponent, n=$modulus'
+                                        : 'Private Exponent (d): ${rsaKeyPair.privateKey.privateExponent}\n'
+                                          'Modulus (n): ${rsaKeyPair.privateKey.modulus}';
+
+                                    Clipboard.setData(ClipboardData(text: key));
+                                  },
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -490,7 +525,7 @@ void onDecrypt() {
                     SizedBox(height: 20),
                     CipherOutputHeader(onCopy: onCopy),
                     SizedBox(height: 10),
-                    CipherResultBox(title: resultTitle, result: resultText),
+                    CipherResultBox(title: resultTitle, result: resultText, isError: isError,),
                     SizedBox(height: 10),
                     Container(
                       width: double.infinity,

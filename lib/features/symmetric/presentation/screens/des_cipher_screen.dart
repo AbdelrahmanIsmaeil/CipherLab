@@ -1,3 +1,4 @@
+import 'package:cipherlab/core/utils/validators/cipher_validator.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_action_row.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
@@ -23,6 +24,7 @@ class DesCipherScreen extends StatefulWidget {
 }
 
 class DesCipherScreenState extends State<DesCipherScreen> {
+  bool hasError = false;
   TextEditingController blockController = TextEditingController(
     text: '0123456789ABCDEF',
   );
@@ -36,12 +38,6 @@ class DesCipherScreenState extends State<DesCipherScreen> {
   int navIndex = 0;
 
   @override
-  void initState() {
-    super.initState();
-    onEncrypt();
-  }
-
-  @override
   void dispose() {
     blockController.dispose();
     keyController.dispose();
@@ -51,29 +47,56 @@ class DesCipherScreenState extends State<DesCipherScreen> {
   void onEncodingChanged(String mode) {
     setState(() {
       encodingMode = mode;
+      resultTitle = '';
+      resultText = '';
+      hasError = false;
     });
   }
 
-  void onBlockChanged(String value) {}
+  void onBlockChanged(String value) {
+    setState(() {
+    resultTitle = '';
+    resultText = '';
+    hasError = false;
+  });
+  }
 
-  void onKeyChanged(String value) {}
+  void onKeyChanged(String value) {
+    setState(() {
+    resultTitle = '';
+    resultText = '';
+    hasError = false;
+  });
+  }
 
   
   List<int> getInputBytes(String value) {
     if (encodingMode == 'Hex') {
-      return hexToBytes(value);
+    return hexToBytes(value);
     }
 
-    final bytes = utf8.encode(value);
-
-    if (bytes.length != 8) {
-      throw Exception('Text must be exactly 8 bytes.');
-    }
-
-    return bytes;
+    return utf8.encode(value);
   }
 
   void onEncrypt() {
+    final messageError = CipherValidator.validateDesMessage(
+    blockController.text,
+    isHex: encodingMode == 'Hex',
+    );
+
+    final keyError = CipherValidator.validateDesKey(
+      keyController.text,
+      isHex: encodingMode == 'Hex',
+    );
+
+    if (messageError != null || keyError != null) {
+      setState(() {
+        hasError = true;
+        resultTitle = 'Encryption failed';
+        resultText = messageError ?? keyError!;
+      });
+      return;
+    }
     try {
       final block = getInputBytes(blockController.text);
       final key = getInputBytes(keyController.text);
@@ -87,15 +110,38 @@ class DesCipherScreenState extends State<DesCipherScreen> {
       final encrypted = des.encrypt(block);
 
       setState(() {
+        hasError = false;
         resultTitle = 'Block encrypted';
         resultText = bytesToHex(encrypted);
       });
     } catch (e) {
-      showError(e.toString());
+      setState(() {
+        hasError = true;
+        resultTitle = 'Encryption failed';
+        resultText = e.toString().replaceFirst('Exception: ', '');
+      });
     }
   }
 
   void onDecrypt() {
+    final messageError = CipherValidator.validateDesMessage(
+    blockController.text,
+    isHex: true,
+    );
+
+    final keyError = CipherValidator.validateDesKey(
+      keyController.text,
+      isHex: encodingMode == 'Hex',
+    );
+
+    if (messageError != null || keyError != null) {
+      setState(() {
+        hasError = true;
+        resultTitle = 'Decryption failed';
+        resultText = messageError ?? keyError!;
+      });
+      return;
+    }
     try {
       final block = hexToBytes(blockController.text);
       final key = getInputBytes(keyController.text);
@@ -115,7 +161,11 @@ class DesCipherScreenState extends State<DesCipherScreen> {
             : utf8.decode(decrypted, allowMalformed: true);
       });
     } catch (e) {
-      showError(e.toString());
+      setState(() {
+      hasError = true;
+      resultTitle = 'Decryption failed';
+      resultText = e.toString().replaceFirst('Exception: ', '');
+    });
     }
   }
 
@@ -262,7 +312,7 @@ class DesCipherScreenState extends State<DesCipherScreen> {
                       ),
                     ),
                     SizedBox(height: 16),
-                    CipherFieldLabel(text: 'Input block - 64 bits'),
+                    CipherFieldLabel(text: 'Input block - Text to Encrypt / Hex to Decrypt'),
                     CipherTextField(
                       controller: blockController,
                       onChanged: onBlockChanged,
@@ -280,7 +330,7 @@ class DesCipherScreenState extends State<DesCipherScreen> {
                     SizedBox(height: 20),
                     CipherOutputHeader(onCopy: onCopy),
                     SizedBox(height: 10),
-                    CipherResultBox(title: resultTitle, result: resultText),
+                    CipherResultBox(title: resultTitle, result: resultText, isError: hasError,),
                     SizedBox(height: 16),
                     HowItWorksCard(howItWork: "Split → expand → substitute → permute.\nRepeat for 16 rounds, then apply the final permutation")
                   ],

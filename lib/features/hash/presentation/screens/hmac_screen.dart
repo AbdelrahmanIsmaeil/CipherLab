@@ -1,3 +1,4 @@
+import 'package:cipherlab/core/utils/validators/cipher_validator.dart';
 import 'package:cipherlab/features/asymmetric/presentation/widgets/primary_arrow_button.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
@@ -30,9 +31,25 @@ class _HmacScreenState extends State<HmacScreen> {
 
   String generatedHmac = '';
   bool? isVerified;
+  String resultError = '';
 
   void generateHmac() {
+    final messageError =
+      CipherValidator.validateHmacMessage(messageController.text);
+
+    final keyError =
+        CipherValidator.validateHmacKey(keyController.text);
+
+    if (messageError != null || keyError != null) {
+      setState(() {
+        generatedHmac = '';
+        resultError = messageError ?? keyError!;
+        isVerified = null;
+      });
+      return;
+    }
     setState(() {
+      resultError = '';
       generatedHmac = hmacService.generateHmac(
         messageController.text,
         keyController.text,
@@ -81,7 +98,7 @@ class _HmacScreenState extends State<HmacScreen> {
                     CipherBreadcrumb(text: 'Authentication / HMAC-SHA256'),
                     SizedBox(height: 14),
                     CipherHeadline(
-                      title: 'Trust the message.\nVerify its origin',
+                      title: 'Trust the message\nVerify its origin',
                       subtitle: 'A shared secret makes integrity verifiable.',
                     ),
                     SizedBox(height: 20),
@@ -90,6 +107,7 @@ class _HmacScreenState extends State<HmacScreen> {
                       controller: messageController,
                       onChanged: (value) {
                         setState(() {
+                          resultError = '';
                           isVerified = null;
                         });
                       },
@@ -100,6 +118,7 @@ class _HmacScreenState extends State<HmacScreen> {
                       controller: keyController,
                       onChanged: (value) {
                         setState(() {
+                          resultError = '';
                           isVerified = null;
                         });
                       },
@@ -119,12 +138,17 @@ class _HmacScreenState extends State<HmacScreen> {
                     ),
                     SizedBox(height: 10),
                     CipherResultBox(
-                      title: generatedHmac.isEmpty
-                              ? 'Waiting for input'
-                              : 'Authentication tag generated',
-                      result:generatedHmac.isEmpty
-                              ? 'Your HMAC will appear here'
-                              : generatedHmac,
+                      title: resultError.isNotEmpty
+                            ? 'Validation Error'
+                            : generatedHmac.isEmpty
+                                ? 'Waiting for input'
+                                : 'Authentication tag generated',
+                        result: resultError.isNotEmpty
+                            ? resultError
+                            : generatedHmac.isEmpty
+                                ? 'Your HMAC will appear here'
+                                : generatedHmac,
+                        isError: resultError.isNotEmpty,
                     ),
                     SizedBox(height: 16),
                     VerifyTagCard(

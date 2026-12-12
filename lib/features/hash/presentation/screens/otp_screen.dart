@@ -1,4 +1,4 @@
-import 'package:cipherlab/features/asymmetric/presentation/widgets/primary_arrow_button.dart';
+import 'package:cipherlab/core/utils/validators/cipher_validator.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_field_label.dart';
@@ -13,6 +13,7 @@ import 'package:cipherlab/features/hash/presentation/widgets/verification_status
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
+import 'package:cipherlab/features/classical/presentation/widgets/cipher_result_box.dart';
 class OtpScreen extends StatefulWidget {
   const OtpScreen({super.key});
 
@@ -21,6 +22,7 @@ class OtpScreen extends StatefulWidget {
 }
 
 class _OtpScreenState extends State<OtpScreen> {
+  String validationError = '';
   final OTPService otpService = OTPService();
 
   final TextEditingController secretController =
@@ -54,25 +56,37 @@ class _OtpScreenState extends State<OtpScreen> {
     timer = Timer.periodic(
       const Duration(seconds: 1),
       (timer) {
-        if (selectedMethod == 'TOTP') {
+      if (!mounted || selectedMethod != 'TOTP') return;
+
+      final secret = secretController.text.trim();
+      final error = CipherValidator.validateOtpSecret(secret);
+
+      if (error != null) return; 
           setState(() {
             secondsRemaining =
-                otpService.getRemainingSeconds(secretController.text);
+                otpService.getRemainingSeconds(secret);
 
             generatedCode =
-                otpService.generateTotp(secretController.text);
+                otpService.generateTotp(secret);
           });
-        }
       },
     );
   }
 
   void generateCode() {
     final secret = secretController.text.trim();
+    final secretError = CipherValidator.validateOtpSecret(secret);
 
-    if (secret.isEmpty) return;
-
+      if (secretError != null) {
+      setState(() {
+        generatedCode = '';
+        validationError = secretError;
+        isVerified = null;
+      });
+      return;
+    }
     setState(() {
+      validationError = "";
       isVerified = null;
 
       if (selectedMethod == 'TOTP') {
@@ -88,11 +102,26 @@ class _OtpScreenState extends State<OtpScreen> {
     final secret = secretController.text.trim();
     final code = codeController.text.trim();
 
-    if (secret.isEmpty || code.isEmpty || generatedCode.isEmpty) {
+    final secretError = CipherValidator.validateOtpSecret(secret);
+    final codeError = CipherValidator.validateOtpCode(code);
+
+    if (secretError != null || codeError != null) {
+      setState(() {
+        validationError = secretError ?? codeError!;
+        isVerified = null;
+      });
       return;
     }
+    if (generatedCode.isEmpty) {
+    setState(() {
+      validationError = 'Generate an OTP code first';
+      isVerified = null;
+    });
+    return;
+  }
 
     setState(() {
+      validationError = '';
       if (selectedMethod == 'TOTP') {
         isVerified = otpService.verifyTotp(secret, code);
       } else {
@@ -141,6 +170,12 @@ class _OtpScreenState extends State<OtpScreen> {
                       title: 'Here for\na moment',
                       subtitle: 'See how time creates a one-time code.',
                     ),
+                    if (validationError.isNotEmpty)
+                      CipherResultBox(
+                        title: 'Validation Error',
+                        result: validationError,
+                        isError: true,
+                      ),
                     SizedBox(height: 20),
                     CipherFieldLabel(text: 'Generation method'),
                     MethodToggle(
@@ -150,6 +185,7 @@ class _OtpScreenState extends State<OtpScreen> {
                         setState(() {
                         selectedMethod = value;
                         isVerified = null;
+                        validationError = '';
                         codeController.clear();
                       });
                       generateCode();
@@ -178,17 +214,11 @@ class _OtpScreenState extends State<OtpScreen> {
                       },
                     ),
                     SizedBox(height: 16),
-                    PrimaryArrowButton(
-                      label: 'Generate code',
-                      icon: Icons.refresh,
-                      onTap: generateCode,
-                    ),
-                    SizedBox(height: 16),
                     HashNoteCard(
                       text:
                           selectedMethod == 'TOTP'
                           ? 'TIME-BASED OTP\nCode changes every 30 seconds. Remaining time: $secondsRemaining seconds'
-                          : 'COUNTER-BASED OTP\nCode changes when the counter increases. Current counter: $counter',
+                          : 'COUNTER-BASED OTP\nCode changes when the counter increases Current counter: $counter',
                     ),
                     SizedBox(height: 16),
                     CipherFieldLabel(text: 'Enter code to verify'),
@@ -197,6 +227,7 @@ class _OtpScreenState extends State<OtpScreen> {
                       onChanged: (value) {
                         setState(() {
                           isVerified = null;
+                          validationError = '';
                         });
                       },
                     ),

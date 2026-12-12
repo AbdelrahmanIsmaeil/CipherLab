@@ -1,4 +1,5 @@
 
+import 'package:cipherlab/core/utils/validators/cipher_validator.dart';
 import 'package:cipherlab/features/hash/data/services/sha256_service.dart';
 import 'package:flutter/material.dart';
 
@@ -11,6 +12,15 @@ class Sha256ViewModel extends ChangeNotifier {
   String hashResult = '';
 
   void generateHash() {
+    final error = CipherValidator.validateSha256Message(
+    inputController.text,
+  );
+
+  if (error != null) {
+    hashResult = error;
+    notifyListeners();
+    return;
+  }
     hashResult = sha256Service.generateHash(inputController.text);
     notifyListeners();
   }

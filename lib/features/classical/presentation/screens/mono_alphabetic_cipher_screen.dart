@@ -1,11 +1,12 @@
 import 'dart:math';
 
+import 'package:cipherlab/core/utils/validators/cipher_validator.dart';
+import 'package:cipherlab/features/classical/presentation/widgets/cipher_action_row.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_field_label.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_headline.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_output_header.dart';
-import 'package:cipherlab/features/classical/presentation/widgets/cipher_primary_button.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_result_box.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_secondary_button.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_text_field.dart';
@@ -24,6 +25,7 @@ class MonoAlphabeticCipherScreen extends StatefulWidget {
 
 class MonoAlphabeticCipherScreenState
     extends State<MonoAlphabeticCipherScreen> {
+  bool isError = false;
   TextEditingController inputController = TextEditingController(
     text: 'HELLO WORLD',
   );
@@ -72,16 +74,42 @@ class MonoAlphabeticCipherScreenState
   }
 
   void handleEncrypt() {
-    setState(() {
+    final messageError =
+      CipherValidator.validateMonoMessage(inputController.text);
+
+  final alphabetError =
+      CipherValidator.validateMonoAlphabet(cipherAlphabet);
+
+  setState(() {
+    if (messageError != null || alphabetError != null) {
+      outputText = '';
+      statusText = messageError ?? alphabetError!;
+      isError = true;
+      return;
+    }
       outputText = transformText(inputController.text, true);
       statusText = 'Encrypted successfully';
+      isError = false;
     });
   }
 
   void handleDecrypt() {
-    setState(() {
+    final messageError =
+      CipherValidator.validateMonoMessage(inputController.text);
+
+  final alphabetError =
+      CipherValidator.validateMonoAlphabet(cipherAlphabet);
+
+  setState(() {
+    if (messageError != null || alphabetError != null) {
+      outputText = '';
+      statusText = messageError ?? alphabetError!;
+      isError = true;
+      return;
+    }
       outputText = transformText(inputController.text, false);
       statusText = 'Decrypted successfully';
+      isError = false;
     });
   }
 
@@ -139,27 +167,14 @@ class MonoAlphabeticCipherScreenState
                       onTap: shuffleAlphabet,
                     ),
                     SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: CipherPrimaryButton(
-                            label: 'Encrypt',
-                            onTap: handleEncrypt,
-                          ),
-                        ),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: CipherSecondaryButton(
-                            label: 'Decrypt',
-                            onTap: handleDecrypt,
-                          ),
-                        ),
-                      ],
+                    CipherActionRow(
+                      onEncrypt: handleEncrypt,
+                      onDecrypt: handleDecrypt,
                     ),
                     SizedBox(height: 22),
                     CipherOutputHeader(onCopy: handleCopy),
                     SizedBox(height: 10),
-                    CipherResultBox(title: statusText, result: outputText),
+                    CipherResultBox(title: statusText, result: outputText, isError: isError,),
                     SizedBox(height: 16),
                     LearningOnlyCard(
                       learningText: 'A valid key uses all 26 letters exactly once. Frequency analysis can still break this cipher',

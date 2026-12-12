@@ -1,3 +1,4 @@
+import 'package:cipherlab/core/utils/validators/cipher_validator.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_action_row.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_app_bar.dart';
 import 'package:cipherlab/features/classical/presentation/widgets/cipher_breadcrumb.dart';
@@ -13,13 +14,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class PlayFairScreen extends StatefulWidget {
-  const new({super.key});
+  const PlayFairScreen({super.key});
 
   @override
   State<PlayFairScreen> createState() => _PlayFairScreenState();
 }
 
 class _PlayFairScreenState extends State<PlayFairScreen> {
+  bool isError = false;
   TextEditingController textController = TextEditingController(
     text: 'INSTRUMENTS',
   );
@@ -48,32 +50,72 @@ class _PlayFairScreenState extends State<PlayFairScreen> {
   void onKeywordChanged(String value) {
     setState(() {
       cells = PlayFairCipher.buildMatrix(value);
+      resultText = '';
+      resultTitle = 'Ready to encrypt or decrypt';
+      isError = false;
     });
   }
 
-  void onTextChanged(String value) {}
+  void onTextChanged(String value) {
+    setState(() {
+    resultText = '';
+    resultTitle = 'Ready to encrypt or decrypt';
+    isError = false;
+  });
+  }
+  
 
   void onEncrypt() {
-    setState(() {
-      resultTitle = 'Encrypted successfully';
+    final messageError =
+      CipherValidator.validatePlayfairMessage(textController.text);
+
+  final keyError =
+      CipherValidator.validatePlayfairKey(keywordController.text);
+
+  setState(() {
+    if (messageError != null || keyError != null) {
+      resultText = '';
+      resultTitle = messageError ?? keyError!;
+      isError = true;
+      return;
+    }
+
       resultText = PlayFairCipher.encrypt(
         textController.text,
         keywordController.text,
       );
+      resultTitle = 'Encrypted successfully';
+      isError = false;
     });
   }
 
   void onDecrypt() {
-    setState(() {
-      resultTitle = 'Decrypted successfully';
+    final messageError = CipherValidator.validatePlayfairMessage(
+    textController.text,
+    isDecrypt: true,
+  );
+
+  final keyError =
+      CipherValidator.validatePlayfairKey(keywordController.text);
+
+  setState(() {
+    if (messageError != null || keyError != null) {
+      resultText = '';
+      resultTitle = messageError ?? keyError!;
+      isError = true;
+      return;
+    }
       resultText = PlayFairCipher.decrypt(
         textController.text,
         keywordController.text,
       );
+      resultTitle = 'Decrypted successfully';
+      isError = false;
     });
   }
 
   void onCopy() {
+    if (resultText.isEmpty || isError) return;
     Clipboard.setData(ClipboardData(text: resultText));
   }
   
@@ -120,7 +162,7 @@ class _PlayFairScreenState extends State<PlayFairScreen> {
                     SizedBox(height: 20),
                     CipherOutputHeader(onCopy: onCopy),
                     SizedBox(height: 10),
-                    CipherResultBox(title: resultTitle, result: resultText),
+                    CipherResultBox(title: resultTitle, result: resultText, isError: isError,),
                     SizedBox(height: 16),
                     LearningOnlyCard(
                       learningText: 'Frequency Analysis Of Letter Pairs',
