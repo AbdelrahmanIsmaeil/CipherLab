@@ -24,7 +24,7 @@ class OTPService {
       algorithm: OTPAlgorithm.sha1,
     );
 
-    return totp.verify(code, window: 1);
+    return totp.verify(code, window: 0);
   }
 
   String generateHotp(String secret, int counter) {
