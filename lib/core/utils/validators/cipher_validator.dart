@@ -52,9 +52,6 @@ class CipherValidator {
     }
     final value = int.tryParse(key.trim());
     if (value == null) {
-      return 'Shift key must be a valid number';
-    }
-    if (int.tryParse(key.trim()) == null) {
       return 'Shift key must be a valid integer';
     }
     return null;
